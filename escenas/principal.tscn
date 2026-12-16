@@ -10,6 +10,30 @@
 
 [ext_resource type="PackedScene" path="res://escenas/dorada.tscn" id="dorada"]
 
+[ext_resource type="PackedScene" path="res://escenas/moneda_interfaz.tscn" id="moneda_ui"]
+
+[ext_resource type="Texture2D" path="res://iconos/moneda.png" id="i_moneda"]
+
+[ext_resource type="Texture2D" path="res://iconos/tortillas.svg" id="i_tortillas"]
+
+[ext_resource type="Texture2D" path="res://iconos/manos.svg" id="i_manos"]
+
+[ext_resource type="Texture2D" path="res://iconos/bigote.svg" id="i_bigote"]
+
+[ext_resource type="Texture2D" path="res://iconos/siesta.svg" id="i_siesta"]
+
+[ext_resource type="Texture2D" path="res://iconos/candado.svg" id="i_candado"]
+
+[ext_resource type="Texture2D" path="res://iconos/pestana_michis.svg" id="i_pestana_michis"]
+
+[ext_resource type="Texture2D" path="res://iconos/pestana_mesas.svg" id="i_pestana_mesas"]
+
+[ext_resource type="Texture2D" path="res://iconos/pestana_jugador.svg" id="i_pestana_jugador"]
+
+[ext_resource type="Texture2D" path="res://iconos/pestana_habilidades.svg" id="i_pestana_habilidades"]
+
+[ext_resource type="Script" path="res://scripts/monedas.gd" id="s_monedas"]
+
 [ext_resource type="Script" path="res://scripts/plato.gd" id="s_plato"]
 
 [ext_resource type="Script" path="res://scripts/puerta.gd" id="s_puerta"]
@@ -19,6 +43,10 @@
 [ext_resource type="Script" path="res://scripts/interfaz.gd" id="s_interfaz"]
 
 [ext_resource type="Script" path="res://scripts/tienda.gd" id="s_tienda"]
+
+[ext_resource type="AudioStream" path="res://audio/rebote.wav" id="a_rebote"]
+
+[ext_resource type="AudioStream" path="res://audio/cobro.wav" id="a_cobro"]
 
 [ext_resource type="AudioStream" path="res://audio/puerta.wav" id="a_puerta"]
 
@@ -499,6 +527,27 @@ top_radius = 0.006
 bottom_radius = 0.006
 height = 0.5
 
+[sub_resource type="StandardMaterial3D" id="mantel1"]
+albedo_color = Color(0.14, 0.55, 0.58, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="mantel2"]
+albedo_color = Color(0.97, 0.78, 0.3, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="mantel3"]
+albedo_color = Color(0.91, 0.33, 0.45, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="mantel_Tela_1_93"]
+size = Vector3(1.93, 0.105, 1.13)
+
+[sub_resource type="BoxMesh" id="mantel_Franja_0_12"]
+size = Vector3(0.12, 0.108, 1.133)
+
+[sub_resource type="BoxMesh" id="mantel_Franja_0_05"]
+size = Vector3(0.05, 0.108, 1.133)
+
 [sub_resource type="BoxShape3D" id="f_mesa"]
 size = Vector3(1.9, 0.06, 1.1)
 
@@ -612,16 +661,103 @@ border_color = Color(0.3, 0.14, 0.07, 0.8)
 
 [sub_resource type="StyleBoxFlat" id="fondo_tienda"]
 bg_color = Color(0.99, 0.95, 0.86, 1)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
-content_margin_left = 28.0
-content_margin_right = 28.0
-content_margin_top = 20.0
-content_margin_bottom = 20.0
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+content_margin_left = 26.0
+content_margin_right = 26.0
+content_margin_top = 14.0
+content_margin_bottom = 18.0
 border_width_top = 10
 border_color = Color(0.8, 0.36, 0.16, 1)
+
+[sub_resource type="StyleBoxFlat" id="p_n"]
+bg_color = Color(0.93, 0.85, 0.7, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+content_margin_left = 8.0
+content_margin_right = 8.0
+
+[sub_resource type="StyleBoxFlat" id="p_h"]
+bg_color = Color(0.97, 0.89, 0.73, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+content_margin_left = 8.0
+content_margin_right = 8.0
+
+[sub_resource type="StyleBoxFlat" id="p_p"]
+bg_color = Color(1, 0.8, 0.42, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+content_margin_left = 8.0
+content_margin_right = 8.0
+border_color = Color(0.8, 0.36, 0.16, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+
+[sub_resource type="StyleBoxFlat" id="t_n"]
+bg_color = Color(0.96, 0.89, 0.76, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+content_margin_left = 8.0
+content_margin_right = 8.0
+
+[sub_resource type="StyleBoxFlat" id="t_h"]
+bg_color = Color(1, 0.95, 0.83, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+content_margin_left = 8.0
+content_margin_right = 8.0
+border_color = Color(0.94, 0.54, 0.2, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+
+[sub_resource type="StyleBoxFlat" id="t_p"]
+bg_color = Color(0.92, 0.82, 0.65, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+content_margin_left = 8.0
+content_margin_right = 8.0
+border_color = Color(0.8, 0.36, 0.16, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+
+[sub_resource type="StyleBoxFlat" id="insignia"]
+bg_color = Color(0.8, 0.36, 0.16, 1)
+corner_radius_top_left = 13
+corner_radius_top_right = 13
+corner_radius_bottom_right = 13
+corner_radius_bottom_left = 13
+
+[sub_resource type="StyleBoxFlat" id="detalle"]
+bg_color = Color(0.95, 0.87, 0.72, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+content_margin_left = 14.0
+content_margin_right = 14.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
 
 [node name="Principal" type="Node3D"]
 script = ExtResource("1")
@@ -1285,6 +1421,35 @@ cast_shadow = 0
 mesh = SubResource("cable")
 material_override = SubResource("hierro")
 
+[node name="Mantel" type="Node3D" parent="." groups=["manteles"]]
+visible = false
+position = Vector3(0, 0.8, 0.1)
+
+[node name="Tela" type="MeshInstance3D" parent="Mantel"]
+position = Vector3(0, 0, 0)
+mesh = SubResource("mantel_Tela_1_93")
+material_override = SubResource("mantel1")
+
+[node name="FranjaA" type="MeshInstance3D" parent="Mantel"]
+position = Vector3(-0.684, 0, 0)
+mesh = SubResource("mantel_Franja_0_12")
+material_override = SubResource("mantel2")
+
+[node name="FranjaB" type="MeshInstance3D" parent="Mantel"]
+position = Vector3(0.684, 0, 0)
+mesh = SubResource("mantel_Franja_0_12")
+material_override = SubResource("mantel2")
+
+[node name="FranjaC" type="MeshInstance3D" parent="Mantel"]
+position = Vector3(-0.494, 0, 0)
+mesh = SubResource("mantel_Franja_0_05")
+material_override = SubResource("mantel3")
+
+[node name="FranjaD" type="MeshInstance3D" parent="Mantel"]
+position = Vector3(0.494, 0, 0)
+mesh = SubResource("mantel_Franja_0_05")
+material_override = SubResource("mantel3")
+
 [node name="Michis" type="Node3D" parent="."]
 
 [node name="Mesas" type="Node3D" parent="."]
@@ -1453,6 +1618,30 @@ shape = SubResource("f_cont")
 stream = ExtResource("a_moneda")
 bus = &"ASMR"
 unit_size = 4.0
+
+[node name="Monedas" type="Node3D" parent="." node_paths=PackedStringArray("jugador")]
+script = ExtResource("s_monedas")
+jugador = NodePath("../Jugador")
+
+[node name="Rebote" type="AudioStreamPlayer3D" parent="Monedas"]
+stream = ExtResource("a_rebote")
+bus = &"ASMR"
+max_polyphony = 10
+unit_size = 3.0
+volume_db = -7.0
+
+[node name="Cobro" type="AudioStreamPlayer" parent="Monedas"]
+stream = ExtResource("a_cobro")
+bus = &"ASMR"
+max_polyphony = 10
+volume_db = -9.0
+
+[node name="BrasaComal" type="OmniLight3D" parent="."]
+visible = false
+position = Vector3(-2.1, 1.15, -2.1)
+light_color = Color(1, 0.5, 0.15, 1)
+light_energy = 1.1
+omni_range = 1.5
 
 [node name="SonidoCompra" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("a_compra")
@@ -1651,11 +1840,18 @@ script = ExtResource("s_interfaz")
 offset_left = 26.0
 offset_top = 18.0
 offset_right = 500.0
-offset_bottom = 150.0
+offset_bottom = 190.0
 mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="Dinero" type="Label" parent="Interfaz/Caja"]
+[node name="Plata" type="HBoxContainer" parent="Interfaz/Caja"]
+theme_override_constants/separation = 8
+mouse_filter = 2
+
+[node name="MonedaDinero" parent="Interfaz/Caja/Plata" instance=ExtResource("moneda_ui")]
+unique_name_in_owner = true
+
+[node name="Dinero" type="Label" parent="Interfaz/Caja/Plata"]
 text = "$0"
 theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
 theme_override_colors/font_outline_color = Color(0.3, 0.14, 0.07, 1)
@@ -1663,12 +1859,42 @@ theme_override_constants/outline_size = 14
 theme_override_font_sizes/font_size = 46
 unique_name_in_owner = true
 
-[node name="Tortillas" type="Label" parent="Interfaz/Caja"]
-text = ""
+[node name="Cuentas" type="HBoxContainer" parent="Interfaz/Caja"]
+theme_override_constants/separation = 8
+mouse_filter = 2
+
+[node name="IconoPlato" type="TextureRect" parent="Interfaz/Caja/Cuentas"]
+custom_minimum_size = Vector2(34, 34)
+mouse_filter = 2
+texture = ExtResource("i_tortillas")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="EnPlato" type="Label" parent="Interfaz/Caja/Cuentas"]
+text = "0"
 theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
 theme_override_colors/font_outline_color = Color(0.3, 0.14, 0.07, 1)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 20
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 24
+unique_name_in_owner = true
+
+[node name="Aire" type="Control" parent="Interfaz/Caja/Cuentas"]
+custom_minimum_size = Vector2(10, 0)
+mouse_filter = 2
+
+[node name="IconoManos" type="TextureRect" parent="Interfaz/Caja/Cuentas"]
+custom_minimum_size = Vector2(34, 34)
+mouse_filter = 2
+texture = ExtResource("i_manos")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="EnManos" type="Label" parent="Interfaz/Caja/Cuentas"]
+text = "0"
+theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
+theme_override_colors/font_outline_color = Color(0.3, 0.14, 0.07, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 24
 unique_name_in_owner = true
 
 [node name="Progreso" type="ProgressBar" parent="Interfaz/Caja"]
@@ -1682,14 +1908,25 @@ show_percentage = false
 theme_override_styles/background = SubResource("barra_fondo")
 theme_override_styles/fill = SubResource("barra_llena")
 
-[node name="Bigotes" type="Label" parent="Interfaz/Caja"]
+[node name="FilaBigotes" type="HBoxContainer" parent="Interfaz/Caja"]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+
+[node name="IconoBigote" type="TextureRect" parent="Interfaz/Caja/FilaBigotes"]
+custom_minimum_size = Vector2(34, 34)
+mouse_filter = 2
+texture = ExtResource("i_bigote")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Bigotes" type="Label" parent="Interfaz/Caja/FilaBigotes"]
 text = ""
 theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
 theme_override_colors/font_outline_color = Color(0.3, 0.14, 0.07, 1)
 theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 unique_name_in_owner = true
-visible = false
 
 [node name="AyudaTienda" type="Label" parent="Interfaz"]
 text = "[Tab] Tienda"
@@ -1806,14 +2043,14 @@ anchor_bottom = 1.0
 mouse_filter = 2
 
 [node name="Panel" type="PanelContainer" parent="Tienda/Centro"]
-custom_minimum_size = Vector2(760, 620)
+custom_minimum_size = Vector2(920, 0)
 theme_override_styles/panel = SubResource("fondo_tienda")
 
 [node name="Todo" type="VBoxContainer" parent="Tienda/Centro/Panel"]
 theme_override_constants/separation = 12
 
 [node name="Cabeza" type="HBoxContainer" parent="Tienda/Centro/Panel/Todo"]
-theme_override_constants/separation = 18
+theme_override_constants/separation = 10
 
 [node name="Titulo" type="Label" parent="Tienda/Centro/Panel/Todo/Cabeza"]
 text = "La tiendita"
@@ -1821,56 +2058,17 @@ theme_override_colors/font_color = Color(0.3, 0.15, 0.08, 1)
 theme_override_font_sizes/font_size = 34
 size_flags_horizontal = 3
 
+[node name="MonedaTienda" parent="Tienda/Centro/Panel/Todo/Cabeza" instance=ExtResource("moneda_ui")]
+
 [node name="DineroTienda" type="Label" parent="Tienda/Centro/Panel/Todo/Cabeza"]
 text = "$0"
 theme_override_colors/font_color = Color(0.16, 0.45, 0.3, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 32
 unique_name_in_owner = true
 
 [node name="Cerrar" type="Button" parent="Tienda/Centro/Panel/Todo/Cabeza"]
 unique_name_in_owner = true
 text = "Cerrar"
-theme_override_colors/font_color = Color(1, 0.98, 0.93, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 0.95, 0.85, 1)
-theme_override_colors/font_focus_color = Color(1, 0.98, 0.93, 1)
-theme_override_colors/font_disabled_color = Color(0.55, 0.45, 0.37, 1)
-theme_override_font_sizes/font_size = 19
-focus_mode = 0
-theme_override_styles/normal = SubResource("b_n")
-theme_override_styles/hover = SubResource("b_h")
-theme_override_styles/pressed = SubResource("b_p")
-theme_override_styles/disabled = SubResource("b_d")
-
-[node name="Rollo" type="ScrollContainer" parent="Tienda/Centro/Panel/Todo"]
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
-
-[node name="Lista" type="VBoxContainer" parent="Tienda/Centro/Panel/Todo/Rollo"]
-unique_name_in_owner = true
-size_flags_horizontal = 3
-theme_override_constants/separation = 9
-
-[node name="FilaBase" type="HBoxContainer" parent="Tienda/Centro/Panel/Todo/Rollo/Lista"]
-unique_name_in_owner = true
-theme_override_constants/separation = 16
-
-[node name="Textos" type="VBoxContainer" parent="Tienda/Centro/Panel/Todo/Rollo/Lista/FilaBase"]
-size_flags_horizontal = 3
-theme_override_constants/separation = 0
-
-[node name="Nombre" type="Label" parent="Tienda/Centro/Panel/Todo/Rollo/Lista/FilaBase/Textos"]
-text = ""
-theme_override_colors/font_color = Color(0.3, 0.15, 0.08, 1)
-theme_override_font_sizes/font_size = 20
-
-[node name="Descripcion" type="Label" parent="Tienda/Centro/Panel/Todo/Rollo/Lista/FilaBase/Textos"]
-text = ""
-theme_override_colors/font_color = Color(0.48, 0.3, 0.19, 1)
-theme_override_font_sizes/font_size = 15
-
-[node name="Comprar" type="Button" parent="Tienda/Centro/Panel/Todo/Rollo/Lista/FilaBase"]
-custom_minimum_size = Vector2(170, 0)
 size_flags_vertical = 4
 theme_override_colors/font_color = Color(1, 0.98, 0.93, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
@@ -1884,10 +2082,236 @@ theme_override_styles/hover = SubResource("b_h")
 theme_override_styles/pressed = SubResource("b_p")
 theme_override_styles/disabled = SubResource("b_d")
 
-[node name="Raya" type="HSeparator" parent="Tienda/Centro/Panel/Todo"]
+[node name="Pestanas" type="HBoxContainer" parent="Tienda/Centro/Panel/Todo"]
+unique_name_in_owner = true
+theme_override_constants/separation = 10
+
+[node name="Michis" type="Button" parent="Tienda/Centro/Panel/Todo/Pestanas"]
+custom_minimum_size = Vector2(0, 58)
+size_flags_horizontal = 3
+toggle_mode = true
+focus_mode = 0
+text = "Michis"
+icon = ExtResource("i_pestana_michis")
+expand_icon = true
+theme_override_constants/icon_max_width = 42
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.3, 0.15, 0.08, 1)
+theme_override_colors/font_hover_color = Color(0.3, 0.15, 0.08, 1)
+theme_override_colors/font_pressed_color = Color(0.3, 0.15, 0.08, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.3, 0.15, 0.08, 1)
+theme_override_colors/font_focus_color = Color(0.3, 0.15, 0.08, 1)
+theme_override_styles/normal = SubResource("p_n")
+theme_override_styles/hover = SubResource("p_h")
+theme_override_styles/pressed = SubResource("p_p")
+
+[node name="Mesas" type="Button" parent="Tienda/Centro/Panel/Todo/Pestanas"]
+custom_minimum_size = Vector2(0, 58)
+size_flags_horizontal = 3
+toggle_mode = true
+focus_mode = 0
+text = "Mesas"
+icon = ExtResource("i_pestana_mesas")
+expand_icon = true
+theme_override_constants/icon_max_width = 42
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.3, 0.15, 0.08, 1)
+theme_override_colors/font_hover_color = Color(0.3, 0.15, 0.08, 1)
+theme_override_colors/font_pressed_color = Color(0.3, 0.15, 0.08, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.3, 0.15, 0.08, 1)
+theme_override_colors/font_focus_color = Color(0.3, 0.15, 0.08, 1)
+theme_override_styles/normal = SubResource("p_n")
+theme_override_styles/hover = SubResource("p_h")
+theme_override_styles/pressed = SubResource("p_p")
+
+[node name="Jugador" type="Button" parent="Tienda/Centro/Panel/Todo/Pestanas"]
+custom_minimum_size = Vector2(0, 58)
+size_flags_horizontal = 3
+toggle_mode = true
+focus_mode = 0
+text = "Tus habilidades"
+icon = ExtResource("i_pestana_jugador")
+expand_icon = true
+theme_override_constants/icon_max_width = 42
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.3, 0.15, 0.08, 1)
+theme_override_colors/font_hover_color = Color(0.3, 0.15, 0.08, 1)
+theme_override_colors/font_pressed_color = Color(0.3, 0.15, 0.08, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.3, 0.15, 0.08, 1)
+theme_override_colors/font_focus_color = Color(0.3, 0.15, 0.08, 1)
+theme_override_styles/normal = SubResource("p_n")
+theme_override_styles/hover = SubResource("p_h")
+theme_override_styles/pressed = SubResource("p_p")
+
+[node name="Habilidades" type="Button" parent="Tienda/Centro/Panel/Todo/Pestanas"]
+custom_minimum_size = Vector2(0, 58)
+size_flags_horizontal = 3
+toggle_mode = true
+focus_mode = 0
+text = "Habilidades michi"
+icon = ExtResource("i_pestana_habilidades")
+expand_icon = true
+theme_override_constants/icon_max_width = 42
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.3, 0.15, 0.08, 1)
+theme_override_colors/font_hover_color = Color(0.3, 0.15, 0.08, 1)
+theme_override_colors/font_pressed_color = Color(0.3, 0.15, 0.08, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.3, 0.15, 0.08, 1)
+theme_override_colors/font_focus_color = Color(0.3, 0.15, 0.08, 1)
+theme_override_styles/normal = SubResource("p_n")
+theme_override_styles/hover = SubResource("p_h")
+theme_override_styles/pressed = SubResource("p_p")
+
+[node name="Rollo" type="ScrollContainer" parent="Tienda/Centro/Panel/Todo"]
+custom_minimum_size = Vector2(0, 186)
+horizontal_scroll_mode = 0
+
+[node name="Rejilla" type="GridContainer" parent="Tienda/Centro/Panel/Todo/Rollo"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+columns = 6
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+
+[node name="TarjetaBase" type="Button" parent="Tienda/Centro/Panel/Todo/Rollo/Rejilla"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(136, 180)
+focus_mode = 0
+theme_override_styles/normal = SubResource("t_n")
+theme_override_styles/hover = SubResource("t_h")
+theme_override_styles/pressed = SubResource("t_p")
+
+[node name="Todo" type="VBoxContainer" parent="Tienda/Centro/Panel/Todo/Rollo/Rejilla/TarjetaBase"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 10.0
+offset_right = -4.0
+offset_bottom = -8.0
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Icono" type="TextureRect" parent="Tienda/Centro/Panel/Todo/Rollo/Rejilla/TarjetaBase/Todo"]
+custom_minimum_size = Vector2(96, 96)
+mouse_filter = 2
+texture = ExtResource("i_tortillas")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Nombre" type="Label" parent="Tienda/Centro/Panel/Todo/Rollo/Rejilla/TarjetaBase/Todo"]
+text = ""
+theme_override_colors/font_color = Color(0.3, 0.15, 0.08, 1)
+theme_override_font_sizes/font_size = 14
+mouse_filter = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+size_flags_vertical = 3
+autowrap_mode = 3
+
+[node name="Precio" type="HBoxContainer" parent="Tienda/Centro/Panel/Todo/Rollo/Rejilla/TarjetaBase/Todo"]
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 5
+
+[node name="Moneda" type="TextureRect" parent="Tienda/Centro/Panel/Todo/Rollo/Rejilla/TarjetaBase/Todo/Precio"]
+custom_minimum_size = Vector2(24, 24)
+mouse_filter = 2
+texture = ExtResource("i_moneda")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Cantidad" type="Label" parent="Tienda/Centro/Panel/Todo/Rollo/Rejilla/TarjetaBase/Todo/Precio"]
+text = ""
+theme_override_colors/font_color = Color(0.3, 0.15, 0.08, 1)
+theme_override_font_sizes/font_size = 19
+
+[node name="Nivel" type="Panel" parent="Tienda/Centro/Panel/Todo/Rollo/Rejilla/TarjetaBase"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -36.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = 32.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("insignia")
+
+[node name="Numero" type="Label" parent="Tienda/Centro/Panel/Todo/Rollo/Rejilla/TarjetaBase/Nivel"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_color = Color(1, 0.98, 0.93, 1)
+theme_override_font_sizes/font_size = 15
+
+[node name="Candado" type="TextureRect" parent="Tienda/Centro/Panel/Todo/Rollo/Rejilla/TarjetaBase"]
+custom_minimum_size = Vector2(36, 36)
+mouse_filter = 2
+texture = ExtResource("i_candado")
+expand_mode = 1
+stretch_mode = 5
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 42.0
+offset_bottom = 42.0
+
+[node name="Detalle" type="PanelContainer" parent="Tienda/Centro/Panel/Todo"]
+custom_minimum_size = Vector2(0, 112)
+theme_override_styles/panel = SubResource("detalle")
+
+[node name="Fila" type="HBoxContainer" parent="Tienda/Centro/Panel/Todo/Detalle"]
+theme_override_constants/separation = 16
+
+[node name="DetalleIcono" type="TextureRect" parent="Tienda/Centro/Panel/Todo/Detalle/Fila"]
+custom_minimum_size = Vector2(88, 88)
+mouse_filter = 2
+texture = ExtResource("i_tortillas")
+expand_mode = 1
+stretch_mode = 5
+unique_name_in_owner = true
+
+[node name="Textos" type="VBoxContainer" parent="Tienda/Centro/Panel/Todo/Detalle/Fila"]
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 1
+
+[node name="DetalleNombre" type="Label" parent="Tienda/Centro/Panel/Todo/Detalle/Fila/Textos"]
+text = ""
+theme_override_colors/font_color = Color(0.3, 0.15, 0.08, 1)
+theme_override_font_sizes/font_size = 22
+unique_name_in_owner = true
+
+[node name="DetalleTexto" type="Label" parent="Tienda/Centro/Panel/Todo/Detalle/Fila/Textos"]
+text = ""
+theme_override_colors/font_color = Color(0.48, 0.3, 0.19, 1)
+theme_override_font_sizes/font_size = 16
+unique_name_in_owner = true
+autowrap_mode = 3
+
+[node name="DetalleEfecto" type="Label" parent="Tienda/Centro/Panel/Todo/Detalle/Fila/Textos"]
+text = ""
+theme_override_colors/font_color = Color(0.16, 0.45, 0.3, 1)
+theme_override_font_sizes/font_size = 16
+unique_name_in_owner = true
+
+[node name="Lugares" type="Label" parent="Tienda/Centro/Panel/Todo/Detalle/Fila"]
+text = ""
+theme_override_colors/font_color = Color(0.48, 0.3, 0.19, 1)
+theme_override_font_sizes/font_size = 15
+unique_name_in_owner = true
+size_flags_vertical = 0
 
 [node name="Pie" type="HBoxContainer" parent="Tienda/Centro/Panel/Todo"]
-theme_override_constants/separation = 16
+theme_override_constants/separation = 14
+
+[node name="IconoSiesta" type="TextureRect" parent="Tienda/Centro/Panel/Todo/Pie"]
+custom_minimum_size = Vector2(48, 48)
+mouse_filter = 2
+texture = ExtResource("i_siesta")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="TextoSiesta" type="Label" parent="Tienda/Centro/Panel/Todo/Pie"]
 text = ""

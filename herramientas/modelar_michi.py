@@ -246,6 +246,36 @@ def tortilla(radio=.34, alto=.034, lados=40, anillos=8):
     P = np.array(P); guarda("tortilla", P, np.array(N, float), np.array(F), np.ones((len(P), 3)), np.zeros(len(P)))
 
 
+# --- Moneda -------------------------------------------------------------------
+def cara_moneda(p):
+    """Silueta plana de un michi: negativa adentro (solo mira x, y)."""
+    q = espejo(p) * v(1, 1, 0)
+    d = elipse(q, (0, -.008, 0), (.056, .044, 1))
+    return une(d, hueso(q, (.034, .022, 0), (.043, .052, 0), .015, .003), .012)
+
+def rasgos_moneda(p):
+    q = espejo(p) * v(1, 1, 0)
+    d = elipse(q, (.022, -.002, 0), (.0065, .0095, 1))
+    d = np.minimum(d, elipse(q, (0, -.017, 0), (.005, .0035, 1)))
+    d = np.minimum(d, hueso(q, (0, -.021, 0), (.010, -.027, 0), .0018, .0018))
+    for y in (-.012, -.021): d = np.minimum(d, hueso(q, (.034, y, 0), (.050, y - (y + .015) * -.5, 0), .0016, .0012))
+    return d
+
+def moneda(p):
+    r = np.hypot(p[..., 0], p[..., 1]); z = abs(p[..., 2])
+    def disco(radio, medio, canto):
+        a, b = r - radio + canto, z - medio + canto
+        return np.hypot(np.maximum(a, 0), np.maximum(b, 0)) + np.minimum(np.maximum(a, b), 0) - canto
+    d = disco(.1, .0125, .004)
+    d = quita(d, np.maximum(r - .083, .0085 - z), .003)          # fondo hundido; queda la orilla
+    relieve = np.maximum(np.maximum(cara_moneda(p), z - .0125), -rasgos_moneda(p))
+    return une(d, relieve, .003)
+
+def color_moneda(p):
+    alto = suave(.0088, .0118, abs(p[:, 2]))
+    return mezcla(np.tile(v(.88, .48, .08), (len(p), 1)), v(1., .74, .20), alto), np.zeros(len(p))
+
+
 if __name__ == "__main__":
     SALIDA.mkdir(exist_ok=True)
     exporta("cuerpo", cuerpo, (-.75, -.1, -.65), (.75, 1.2, .75), .026, color_cuerpo)
@@ -256,4 +286,5 @@ if __name__ == "__main__":
     exporta("paliacate", paliacate, (-.5, .45, -.55), (.5, 1.15, .6), .0125, liso((.80, .10, .12)))
     detalles_cara()
     tortilla()
+    exporta("moneda", moneda, (-.106, -.106, -.02), (.106, .106, .02), .0036, color_moneda)
     print("ojo z =", round(sobre_cara(*OJO), 3), " nariz z =", round(sobre_cara(0, -.062), 3))

@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[sub_resource type="Environment" id="amb"]
+background_mode = 1
+background_color = Color(0, 0, 0, 0)
+ambient_light_source = 2
+ambient_light_color = Color(1, 0.93, 0.85, 1)
+ambient_light_energy = 1.0
+tonemap_mode = 2
+tonemap_white = 4.0
+
+[node name="Estudio" type="SubViewport"]
+own_world_3d = true
+transparent_bg = true
+msaa_3d = 2
+size = Vector2i(128, 128)
+render_target_update_mode = 4
+
+[node name="Ambiente" type="WorldEnvironment" parent="."]
+environment = SubResource("amb")
+
+[node name="Luz" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.75, 0.6, 0)
+light_color = Color(1, 0.9, 0.78, 1)
+light_energy = 1.7
+
+[node name="Camara" type="Camera3D" parent="."]
+position = Vector3(0, 0, 3)
+projection = 1
+size = 0.25
+near = 0.02

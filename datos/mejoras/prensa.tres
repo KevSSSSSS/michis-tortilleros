@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Mejora" format=3]
+
+[ext_resource type="Script" path="res://scripts/mejora.gd" id="1"]
+[ext_resource type="Texture2D" path="res://iconos/prensa.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+icono = ExtResource("2")
+id = &"prensa"
+nombre = "Prensa pesada"
+descripcion = "El michi siamés aplasta 2 tortillas más por golpe."
+pestana = 3
+costo_base = 900.0
+crecimiento = 2.8
+nivel_maximo = 10
+raza = 2

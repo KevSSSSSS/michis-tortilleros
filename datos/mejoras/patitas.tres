@@ -1,12 +1,16 @@
 [gd_resource type="Resource" script_class="Mejora" format=3]
 
 [ext_resource type="Script" path="res://scripts/mejora.gd" id="1"]
+[ext_resource type="Texture2D" path="res://iconos/manos_fuertes.svg" id="2"]
 
 [resource]
 script = ExtResource("1")
+icono = ExtResource("2")
 id = &"patitas"
-nombre = "Patitas fuertes"
+nombre = "Manos fuertes"
 descripcion = "Cada clic tuyo amasa una vez más."
-costo_base = 15.0
-crecimiento = 1.7
-nivel_maximo = 25
+pestana = 2
+costo_base = 12.0
+crecimiento = 1.9
+nivel_maximo = 20
+raza = -1

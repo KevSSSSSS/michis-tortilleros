@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/moneda_interfaz.gd" id="1"]
+[ext_resource type="PackedScene" path="res://escenas/estudio.tscn" id="2"]
+[ext_resource type="ArrayMesh" path="res://modelos/moneda.obj" id="3"]
+[ext_resource type="Material" path="res://datos/oro.tres" id="4"]
+
+[node name="MonedaInterfaz" type="SubViewportContainer"]
+custom_minimum_size = Vector2(58, 58)
+size_flags_vertical = 4
+mouse_filter = 2
+stretch = true
+script = ExtResource("1")
+
+[node name="Estudio" parent="." instance=ExtResource("2")]
+handle_input_locally = false
+render_target_update_mode = 3
+
+[node name="Moneda" type="MeshInstance3D" parent="Estudio"]
+mesh = ExtResource("3")
+material_override = ExtResource("4")

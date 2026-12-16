@@ -24,3 +24,8 @@ static func texto(n: float) -> String:
 
 static func dinero(n: float) -> String:
 	return "$" + texto(n)
+
+
+## Como dinero(), pero con centavos en cantidades chicas.
+static func precio(n: float) -> String:
+	return ("$%.2f" % n).trim_suffix(".00") if n < 100.0 else dinero(n)

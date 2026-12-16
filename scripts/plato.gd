@@ -4,9 +4,8 @@ extends Node3D
 
 const MAX_VISIBLES := 20
 const GROSOR := 0.022
-const RADIO := 0.22
 const DESVIO_MAX := 0.03
-const ENTRE_VUELOS := 0.12
+const ENTRE_VUELOS := 0.3
 
 @export var escena_tortilla: PackedScene
 
@@ -74,8 +73,6 @@ func _quitar_de_abajo() -> void:
 		if not otra.freeze:
 			otra.sleeping = false # Todavía tiene física: cae sola.
 			continue
-		var desvio := Vector2(otra.position.x, otra.position.z)
-		if desvio.length() < RADIO:
-			desvio = desvio.limit_length(DESVIO_MAX)
-			otra.position = Vector3(desvio.x, lugar * GROSOR, desvio.y)
-			lugar += 1
+		var desvio := Vector2(otra.position.x, otra.position.z).limit_length(DESVIO_MAX)
+		otra.transform = Transform3D(Basis(Vector3.UP, otra.rotation.y), Vector3(desvio.x, lugar * GROSOR, desvio.y))
+		lugar += 1

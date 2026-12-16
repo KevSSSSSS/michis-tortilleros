@@ -110,6 +110,10 @@ def moneda():
     metal = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t / k) for f, a, k in ((2210, .5, .09), (3370, .35, .06), (4480, .2, .04)))
     return campana(((0, 784), (.07, 1047)), .5, .12) + metal * .35
 
+def tin(f, d, tau):
+    t = tiempo(d)
+    return sube(t, .001) * sum(a * np.sin(2 * np.pi * f * k * t) * np.exp(-t / (tau / k ** .5)) for k, a in ((1, 1), (1.52, .5), (2.31, .28)))
+
 def puerta():
     d = .6; t = tiempo(d); n = len(t)
     rechinido = filtra(np.sign(np.sin(2 * np.pi * np.cumsum(95 + 55 * np.sin(t * 7)) / FS)), 500, 1500) * np.exp(-((t - .28) / .13) ** 2)
@@ -127,3 +131,5 @@ if __name__ == "__main__":
     guarda("puerta", puerta(), .6)
     guarda("compra", campana(((0, 523), (.08, 659), (.16, 784)), .6, .15), .5)
     guarda("dorada", campana(((0, 784), (.09, 988), (.18, 1175), (.27, 1568)), 1.0, .24), .5)
+    guarda("rebote", tin(2350, .16, .03), .35)
+    guarda("cobro", tin(1175, .28, .07), .4)

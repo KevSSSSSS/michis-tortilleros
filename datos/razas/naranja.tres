@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="Raza" format=3]
+
+[ext_resource type="Script" path="res://scripts/raza.gd" id="1"]
+[ext_resource type="Texture2D" path="res://iconos/michi_0.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+icono = ExtResource("2")
+id = &"michi_naranja"
+nombre = "Michi naranja"
+descripcion = "Carrera loca: cada 25 segundos le dan ganas de correr y amasa 4 veces más rápido."
+pestana = 0
+costo_base = 30.0
+crecimiento = 2.8
+nivel_maximo = 1
+raza = 0
+base = Color(0.95, 0.56, 0.22, 1)
+rayas = Color(0.76, 0.34, 0.1, 1)
+claro = Color(1.0, 0.93, 0.82, 1)
+ojo_claro = Color(0.72, 0.85, 0.35, 1)
+ojo_oscuro = Color(0.16, 0.42, 0.22, 1)

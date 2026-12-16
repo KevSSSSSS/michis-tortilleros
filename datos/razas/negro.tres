@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="Raza" format=3]
+
+[ext_resource type="Script" path="res://scripts/raza.gd" id="1"]
+[ext_resource type="Texture2D" path="res://iconos/michi_3.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+icono = ExtResource("2")
+id = &"michi_negro"
+nombre = "Michi negro"
+descripcion = "Suerte dorada: las tortillas doradas aparecen más seguido y dan más premio."
+pestana = 0
+costo_base = 2200.0
+crecimiento = 3.6
+nivel_maximo = 1
+raza = 3
+base = Color(0.15, 0.14, 0.17, 1)
+rayas = Color(0.08, 0.07, 0.1, 1)
+claro = Color(0.24, 0.22, 0.26, 1)
+ojo_claro = Color(1.0, 0.86, 0.3, 1)
+ojo_oscuro = Color(0.72, 0.48, 0.08, 1)

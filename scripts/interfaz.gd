@@ -4,12 +4,34 @@ extends CanvasLayer
 
 const DURACION_NOTICIA := 3.5
 
+var _por_llegar := 0.0 ## Dinero de las monedas que siguen en el aire.
+var _mostrado := 0.0
+
 @onready var _noticias: VBoxContainer = %Noticias
 
 
 func _ready() -> void:
 	Partida.cambio.connect(_actualizar)
+	_mostrado = Partida.dinero
 	_actualizar()
+
+
+func _process(delta: float) -> void:
+	var meta := maxf(Partida.dinero - _por_llegar, 0.0)
+	_mostrado = lerpf(_mostrado, meta, 1.0 - exp(-14.0 * delta))
+	if absf(_mostrado - meta) < 0.5:
+		_mostrado = meta
+	%Dinero.text = Numeros.dinero(floorf(_mostrado))
+
+
+## Este dinero ya es tuyo, pero el marcador lo suma cuando llegue cada moneda.
+func esperar_monedas(pago: float) -> void:
+	_por_llegar += pago
+
+
+func cobrar_moneda(valor: float) -> void:
+	_por_llegar = maxf(_por_llegar - valor, 0.0)
+	%MonedaDinero.saltar()
 
 
 func poner_aviso(texto: String) -> void:
@@ -39,10 +61,10 @@ func noticia(texto: String) -> void:
 
 
 func _actualizar() -> void:
-	%Dinero.text = Numeros.dinero(floorf(Partida.dinero))
-	%Tortillas.text = "Plato: %s   ·   Manos: %s de %s" % [Numeros.texto(Partida.en_plato), Numeros.texto(Partida.en_manos), Numeros.texto(Partida.capacidad())]
-	%Bigotes.visible = Partida.bigotes > 0
-	%Bigotes.text = "Bigotes dorados: %d (+%d%%)" % [Partida.bigotes, roundi(Partida.bigotes * Partida.BONO_BIGOTE * 100.0)]
+	%EnPlato.text = Numeros.texto(Partida.en_plato)
+	%EnManos.text = "%s / %s" % [Numeros.texto(Partida.en_manos), Numeros.texto(Partida.capacidad())]
+	%FilaBigotes.visible = Partida.bigotes > 0
+	%Bigotes.text = "%d (+%d%%)" % [Partida.bigotes, roundi(Partida.bigotes * Partida.BONO_BIGOTE * 100.0)]
 	%Guia.text = _siguiente_paso()
 
 
@@ -50,7 +72,7 @@ func _actualizar() -> void:
 func _siguiente_paso() -> String:
 	if Partida.bigotes > 0 or not Partida.niveles.is_empty():
 		return ""
-	if Partida.dinero >= 15.0:
+	if Partida.dinero >= 12.0:
 		return "Presiona Tab y compra tu primera mejora"
 	if Partida.en_manos >= 1.0:
 		return "Abre la puerta azul y lleva las tortillas al contenedor"

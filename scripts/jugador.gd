@@ -97,7 +97,7 @@ func _unhandled_input(evento: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	var entrada := Input.get_vector(&"izquierda", &"derecha", &"adelante", &"atras") if activo else Vector2.ZERO
-	var rapidez := CORRER if Input.is_action_pressed(&"correr") else CAMINAR
+	var rapidez := (CORRER if Input.is_action_pressed(&"correr") else CAMINAR) * Partida.velocidad_jugador()
 	var meta := global_basis * Vector3(entrada.x, 0.0, entrada.y) * rapidez
 	var suave := 1.0 - exp(-ACELERACION * delta)
 	velocity.x = lerpf(velocity.x, meta.x, suave)

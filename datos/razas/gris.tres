@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="Raza" format=3]
+
+[ext_resource type="Script" path="res://scripts/raza.gd" id="1"]
+[ext_resource type="Texture2D" path="res://iconos/michi_1.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+icono = ExtResource("2")
+id = &"michi_gris"
+nombre = "Michi gris"
+descripcion = "Buen compañero: mientras trabaja, todos los demás michis amasan más rápido."
+pestana = 0
+costo_base = 150.0
+crecimiento = 3.2
+nivel_maximo = 2
+raza = 1
+base = Color(0.56, 0.57, 0.6, 1)
+rayas = Color(0.27, 0.28, 0.32, 1)
+claro = Color(0.95, 0.95, 0.95, 1)
+ojo_claro = Color(0.95, 0.8, 0.3, 1)
+ojo_oscuro = Color(0.6, 0.38, 0.08, 1)

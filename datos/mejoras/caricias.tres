@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Mejora" format=3]
+
+[ext_resource type="Script" path="res://scripts/mejora.gd" id="1"]
+[ext_resource type="Texture2D" path="res://iconos/caricias.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+icono = ExtResource("2")
+id = &"caricias"
+nombre = "Caricias"
+descripcion = "El modo ronroneo dura 2 segundos más."
+pestana = 2
+costo_base = 40.0
+crecimiento = 2.2
+nivel_maximo = 6
+raza = -1

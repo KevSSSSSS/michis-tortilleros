@@ -5,6 +5,7 @@ extends Node3D
 ## Todo el movimiento secundario (cuerpo, cabeza, cola) sale de resortes.
 
 signal amasado(michi: Michi, por_clic: bool)
+signal prensado(michi: Michi, tortillas: float)
 signal ronroneo_iniciado(michi: Michi)
 
 const HOMBRO := Vector3(0.23, 0.66, 0.16)
@@ -15,17 +16,9 @@ const HUNDIDO := 0.17
 const GUSTO_POR_CLIC := 0.14
 const ESTIRADO := 0.32 ## Los gatos son líquidos: cuánto se alarga en brazos.
 
-const DURACION_RONRONEO := 8.0
 const BONO_RONRONEO := 3.0
 const DURACION_DISTRACCION := 20.0
-## Colores de cada raza: base, rayas, partes claras, ojo claro y ojo oscuro.
-const RAZAS: Array[Array] = [
-	[Color(0.95, 0.56, 0.22), Color(0.76, 0.34, 0.10), Color(1.0, 0.93, 0.82), Color(0.72, 0.85, 0.35), Color(0.16, 0.42, 0.22)],
-	[Color(0.56, 0.57, 0.60), Color(0.27, 0.28, 0.32), Color(0.95, 0.95, 0.95), Color(0.95, 0.80, 0.30), Color(0.60, 0.38, 0.08)],
-	[Color(0.93, 0.85, 0.72), Color(0.45, 0.30, 0.22), Color(0.98, 0.94, 0.87), Color(0.55, 0.85, 1.0), Color(0.12, 0.38, 0.75)],
-	[Color(0.15, 0.14, 0.17), Color(0.08, 0.07, 0.10), Color(0.24, 0.22, 0.26), Color(1.0, 0.86, 0.30), Color(0.72, 0.48, 0.08)],
-	[Color(0.97, 0.95, 0.92), Color(0.93, 0.62, 0.30), Color(1.0, 1.0, 1.0), Color(0.62, 0.90, 0.80), Color(0.10, 0.45, 0.45)],
-]
+const PRESUMIR_CADA := 9.0 ## Cada cuánto anuncian su habilidad los que ayudan a todos.
 
 @export var raza := 0
 
@@ -38,6 +31,11 @@ var distraido := false
 var ronroneo := 0.0 ## Segundos que le quedan al modo ronroneo.
 
 var _listo := true
+var carrera := 0.0 ## Segundos que le quedan a la carrera loca (naranja).
+var _hasta_carrera := 0.0
+var _para_prensa := 0
+var _hasta_presumir := 0.0
+var _destello := 0.0
 var _hasta_amasar := 1.0
 var _fin_distraccion := 0.0
 var _capas := Pelaje.CAPAS
@@ -79,18 +77,20 @@ func _ready() -> void:
 	escala = global_basis.get_scale().x
 	_vestir()
 	_hasta_amasar = randf_range(0.5, 1.5)
+	_hasta_carrera = randf_range(8.0, Partida.CARRERA_CADA)
+	_hasta_presumir = randf_range(1.0, PRESUMIR_CADA)
 
 
 func _vestir() -> void:
-	var colores: Array = RAZAS[raza % RAZAS.size()]
+	var datos := Partida.RAZAS[raza]
 	for malla in _pelos:
 		var pelo: ShaderMaterial = malla.material_override
-		pelo.set_shader_parameter("color_base", colores[0])
-		pelo.set_shader_parameter("color_rayas", colores[1])
-		pelo.set_shader_parameter("color_claro", colores[2])
-	_ojo.set_shader_parameter("piel", colores[0])
-	_ojo.set_shader_parameter("iris_claro", colores[3])
-	_ojo.set_shader_parameter("iris_oscuro", colores[4])
+		pelo.set_shader_parameter("color_base", datos.base)
+		pelo.set_shader_parameter("color_rayas", datos.rayas)
+		pelo.set_shader_parameter("color_claro", datos.claro)
+	_ojo.set_shader_parameter("piel", datos.base)
+	_ojo.set_shader_parameter("iris_claro", datos.ojo_claro)
+	_ojo.set_shader_parameter("iris_oscuro", datos.ojo_oscuro)
 
 
 # --- Interacción del jugador ---
@@ -115,7 +115,7 @@ func clic(_jugador: Jugador) -> void:
 	gusto = minf(gusto + GUSTO_POR_CLIC, 1.0)
 	if en_mesa:
 		if gusto >= 1.0 and ronroneo <= 0.0:
-			ronroneo = DURACION_RONRONEO
+			ronroneo = Partida.duracion_ronroneo()
 			ronroneo_iniciado.emit(self)
 		amasar(true)
 	else:
@@ -148,9 +148,8 @@ func puede_trabajar() -> bool:
 
 func _trabajar(delta: float) -> void:
 	ronroneo = maxf(ronroneo - delta, 0.0)
-	_letrero.visible = ronroneo > 0.0 or distraido
-	if _letrero.visible:
-		_letrero.text = "?" if distraido else "x%d" % int(BONO_RONRONEO)
+	carrera = maxf(carrera - delta, 0.0)
+	_actualizar_letrero(delta)
 	if distraido:
 		_ovillo.rotation.y += delta * 2.0
 		_fin_distraccion -= delta
@@ -159,10 +158,69 @@ func _trabajar(delta: float) -> void:
 			_ovillo.hide()
 	if not puede_trabajar():
 		return
-	_hasta_amasar -= delta * (BONO_RONRONEO if ronroneo > 0.0 else 1.0)
+	_usar_habilidad(delta)
+	var rapidez := Partida.animo_para(raza)
+	if ronroneo > 0.0:
+		rapidez *= BONO_RONRONEO
+	if carrera > 0.0:
+		rapidez *= Partida.CARRERA_VELOCIDAD
+	_hasta_amasar -= delta * rapidez
 	if _hasta_amasar <= 0.0:
 		_hasta_amasar = Partida.ritmo() * randf_range(0.9, 1.1)
 		amasar(false)
+		if raza == 2:
+			_contar_prensa()
+
+
+## El naranja corre por ratos; gris, negro y blanco ayudan siempre y lo presumen.
+func _usar_habilidad(delta: float) -> void:
+	if raza == 0 and carrera <= 0.0:
+		_hasta_carrera -= delta
+		if _hasta_carrera <= 0.0:
+			_hasta_carrera = Partida.CARRERA_CADA
+			carrera = Partida.duracion_carrera()
+			_cabeza_pos.empujar(Vector3(0.0, 1.6, 0.0))
+	_hasta_presumir -= delta
+	if _hasta_presumir > 0.0:
+		return
+	_hasta_presumir = PRESUMIR_CADA
+	match raza:
+		1: _anunciar("¡Ánimo! +%d%%" % roundi(Partida.compania() * 100.0))
+		3: _anunciar("Buena suerte")
+		4: _anunciar("Precio +%d%%" % roundi(Partida.encanto() * 100.0))
+
+
+func _contar_prensa() -> void:
+	_para_prensa += 1
+	if _para_prensa < Partida.PRENSA_CADA:
+		return
+	_para_prensa = 0
+	_cuerpo_aplaste.empujar(Vector3(0.0, -3.4, 0.0))
+	_anunciar("¡Prensa! +%d" % int(Partida.prensa()))
+	prensado.emit(self, Partida.prensa())
+
+
+func _anunciar(texto: String) -> void:
+	_destello = 1.4
+	_letrero.text = texto
+	_letrero.font_size = 40
+
+
+func _actualizar_letrero(delta: float) -> void:
+	_destello = maxf(_destello - delta, 0.0)
+	var fijo := ""
+	if distraido:
+		fijo = "?"
+	elif ronroneo > 0.0:
+		fijo = "x%d" % int(BONO_RONRONEO)
+	elif carrera > 0.0 and puede_trabajar():
+		fijo = "¡Carrera loca!"
+	_letrero.visible = not fijo.is_empty() or _destello > 0.0
+	_letrero.modulate.a = 1.0 if not fijo.is_empty() else minf(_destello * 3.0, 1.0)
+	_letrero.outline_modulate.a = _letrero.modulate.a
+	if not fijo.is_empty():
+		_letrero.text = fijo
+		_letrero.font_size = 72 if fijo.length() < 4 else 44
 
 
 ## Lo levantan: guarda su masa y cuelga estirado hasta que lo coloquen.
@@ -286,7 +344,7 @@ func _ajustar_pelo() -> void:
 	if camara == null:
 		return
 	var lejos := camara.global_position.distance_to(global_position)
-	var cuantas := Pelaje.CAPAS if lejos < 1.8 else (9 if lejos < 3.0 else 6)
+	var cuantas := Pelaje.CAPAS if lejos < 1.4 else (9 if lejos < 2.4 else 6)
 	if cuantas != _capas:
 		_capas = cuantas
 		for malla in _pelos:
