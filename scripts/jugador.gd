@@ -1,6 +1,7 @@
 class_name Jugador
 extends CharacterBody3D
-## Jugador en primera persona: camina, hace amasar al michi y lo lleva de un lado a otro.
+## Jugador en primera persona: camina, usa lo que tiene enfrente y carga michis y tortillas.
+## Todo lo que se puede usar tiene `aviso(jugador)` y `usar(jugador)`; `clic(jugador)` es opcional.
 
 signal aviso_cambiado(texto: String)
 signal activo_cambiado(activo: bool)
@@ -16,6 +17,8 @@ const ACELERACION := 14.0
 const ALCANCE := 2.8
 const ALTURA_OJOS := 1.6
 const INCLINACION_MAX := 1.45
+const MAX_EN_MANOS := 10
+const RECORRIDOS: Array[float] = [0.0, 0.12, -0.12, 0.24, -0.24]
 const PASO_GIRO := PI / 8.0
 ## Dónde queda el michi respecto a la cámara cuando lo cargas.
 const EN_BRAZOS := Vector3(0.36, -1.0, -0.95)
@@ -28,27 +31,34 @@ const CENTRO_ESPACIO := 0.5
 var activo := false
 var cargado: Michi = null
 
-var _apuntado: Michi = null
+var _apuntado: Node = null
 var _aviso := ""
 var _giro := 0.0
 var _lugar := Transform3D.IDENTITY
 var _lugar_valido := false
+var _lugar_mesa := false
 var _paso := 0.0
 var _vaiven := Resorte.new(1.6, 0.25)
 
 @onready var _camara: Camera3D = $Camara
+@onready var _manos: Node3D = $Camara/Manos
+@onready var _sonido: AudioStreamPlayer = $Sonido
 @onready var _guia: Node3D = $Guia
+@onready var _guia_masa: Node3D = $Guia/Masa
 @onready var _material_guia: StandardMaterial3D = $Guia/Michi.material_override
 
 
 func _ready() -> void:
 	_guia.top_level = true
 	_guia.hide()
-	activar.call_deferred(get_window().has_focus())
+	Partida.cambio.connect(_mostrar_manos)
+	_mostrar_manos()
+	activar.call_deferred(true)
 
 
 ## Entra o sale del juego; al salir se libera el cursor.
 func activar(si: bool) -> void:
+	si = si and get_window().has_focus() # Sin foco no se atrapa el cursor.
 	activo = si
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if si else Input.MOUSE_MODE_VISIBLE
 	activo_cambiado.emit(si)
@@ -72,13 +82,13 @@ func _unhandled_input(evento: InputEvent) -> void:
 	elif evento.is_action_pressed(&"amasar"):
 		if cargado:
 			_colocar()
-		elif _apuntado:
-			_apuntado.amasar()
+		elif _apuntado and _apuntado.has_method(&"clic"):
+			_apuntado.clic(self)
 	elif evento.is_action_pressed(&"tomar"):
-		if cargado:
+		if cargado and _apuntado is not Puerta:
 			_colocar()
 		elif _apuntado:
-			_tomar(_apuntado)
+			_apuntado.usar(self)
 	elif cargado and evento.is_action_pressed(&"girar_izquierda"):
 		_giro += PASO_GIRO
 	elif cargado and evento.is_action_pressed(&"girar_derecha"):
@@ -96,7 +106,7 @@ func _physics_process(delta: float) -> void:
 		velocity += get_gravity() * delta
 	move_and_slide()
 
-	_apuntado = null if cargado else _buscar_michi()
+	_apuntado = _buscar_objeto()
 	if cargado:
 		_buscar_lugar()
 	_actualizar_aviso()
@@ -111,12 +121,30 @@ func _process(delta: float) -> void:
 		_llevar(delta)
 
 
-func _buscar_michi() -> Michi:
+## Lo que se mira puede ser una parte del objeto: sube hasta quien sepa usarse.
+func _buscar_objeto() -> Node:
 	var golpe := _rayo(CAPA_MUNDO | CAPA_TOCABLE, true)
-	return null if golpe.is_empty() else (golpe.collider as Node).get_parent() as Michi
+	var nodo: Node = null if golpe.is_empty() else golpe.collider
+	while nodo and not nodo.has_method(&"usar"):
+		nodo = nodo.get_parent()
+	return nodo
 
 
-func _tomar(michi: Michi) -> void:
+func manos_ocupadas() -> bool:
+	return cargado != null or Partida.en_manos >= 1.0
+
+
+func lugar_manos() -> Vector3:
+	return _manos.global_position
+
+
+func sonar_tortilla() -> void:
+	_sonido.play()
+
+
+func tomar(michi: Michi) -> void:
+	if manos_ocupadas():
+		return
 	cargado = michi
 	_giro = 0.0
 	_lugar_valido = false
@@ -126,9 +154,23 @@ func _tomar(michi: Michi) -> void:
 func _colocar() -> void:
 	if not _lugar_valido:
 		return
-	cargado.colocar(_lugar)
+	cargado.colocar(_lugar, _lugar_mesa)
 	cargado = null
 	_guia.hide()
+
+
+## Las tortillas que llevas se ven apiladas en tus manos.
+func _mostrar_manos() -> void:
+	var cuantas := 0
+	if Partida.en_manos >= 1.0:
+		cuantas = clampi(ceili(Partida.en_manos / Partida.capacidad() * MAX_EN_MANOS), 1, MAX_EN_MANOS)
+	while _manos.get_child_count() > cuantas:
+		_manos.get_child(-1).free()
+	while _manos.get_child_count() < cuantas:
+		var tortilla := Tortilla.solo_malla()
+		tortilla.position = Vector3(randf_range(-0.008, 0.008), _manos.get_child_count() * 0.02, randf_range(-0.008, 0.008))
+		tortilla.rotation.y = randf() * TAU
+		_manos.add_child(tortilla)
 
 
 ## El michi sigue a la cámara con retraso y se columpia, siempre viendo hacia ti.
@@ -149,6 +191,7 @@ func _llevar(delta: float) -> void:
 func _buscar_lugar() -> void:
 	_lugar_valido = false
 	var golpe := _rayo(CAPA_MUNDO, false)
+	_lugar_mesa = not golpe.is_empty() and (golpe.collider as Node).is_in_group(&"mesas")
 	_guia.visible = not golpe.is_empty() and golpe.normal.y > 0.95
 	if not _guia.visible:
 		return
@@ -157,18 +200,29 @@ func _buscar_lugar() -> void:
 	var rumbo := atan2(hacia_mi.x, hacia_mi.z) + _giro
 	var alejar := Vector3(-hacia_mi.x, 0.0, -hacia_mi.z).normalized()
 	_lugar = _lugar_en(golpe.position, rumbo, escala)
-	# Si no cabe de frente prueba de lado, y en las orillas lo recorre un poco.
+	var opciones: Array[Transform3D] = []
+	for recorre: float in [0.0, 0.1, 0.2, 0.3, -0.1, -0.2]:
+		opciones.append(_lugar_en(golpe.position + alejar * recorre, rumbo, escala))
+	# Si no cabe de frente a ti, se alinea con la orilla del mueble y busca un hueco cercano.
+	var orilla: Basis = (golpe.collider as Node3D).global_basis
+	var recto := orilla.get_euler().y
+	recto += snappedf(rumbo - recto, PI * 0.5)
 	for vuelta: float in [0.0, PI * 0.5, -PI * 0.5]:
-		for recorre: float in [0.0, 0.1, 0.2, 0.3, -0.1, -0.2]:
-			var prueba := _lugar_en(golpe.position + alejar * recorre, rumbo + vuelta, escala)
-			if _cabe(prueba, escala):
-				_lugar = prueba
-				_lugar_valido = true
-				break
-		if _lugar_valido:
+		for x: float in RECORRIDOS:
+			for z: float in RECORRIDOS:
+				opciones.append(_lugar_en(golpe.position + orilla * Vector3(x, 0.0, z), recto + vuelta, escala))
+	for opcion in opciones:
+		if _cabe(opcion, escala):
+			_lugar = opcion
+			_lugar_valido = true
 			break
 	_guia.global_transform = _lugar
-	_material_guia.albedo_color = Color(0.45, 0.9, 0.4, 0.55) if _lugar_valido else Color(0.95, 0.3, 0.2, 0.5)
+	# Verde: trabaja ahí. Amarillo: solo descansa. Rojo: no cabe.
+	var color := Color(0.95, 0.3, 0.2, 0.5)
+	if _lugar_valido:
+		color = Color(0.45, 0.9, 0.4, 0.55) if _lugar_mesa else Color(0.98, 0.8, 0.25, 0.5)
+	_material_guia.albedo_color = color
+	_guia_masa.visible = _lugar_mesa
 
 
 ## Posición del michi para que él y su masa queden centrados en `punto`.
@@ -207,10 +261,17 @@ func _rayo(mascara: int, areas: bool) -> Dictionary:
 
 func _actualizar_aviso() -> void:
 	var texto := ""
-	if cargado:
-		texto = "[E] Colocar   ·   [Rueda] Girar" if _lugar_valido else "Busca un lugar plano y libre"
+	if cargado and _apuntado is Puerta:
+		texto = _apuntado.aviso(self)
+	elif cargado:
+		if not _lugar_valido:
+			texto = "Busca una mesa con espacio"
+		elif _lugar_mesa:
+			texto = "[E] Ponerlo a trabajar   ·   [Rueda] Girar"
+		else:
+			texto = "[E] Dejarlo descansar (solo trabaja en mesas)"
 	elif _apuntado:
-		texto = "[Clic] Amasar   ·   [E] Cargar al michi"
+		texto = _apuntado.aviso(self)
 	if texto != _aviso:
 		_aviso = texto
 		aviso_cambiado.emit(texto)

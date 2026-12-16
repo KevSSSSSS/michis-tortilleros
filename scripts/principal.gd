@@ -1,70 +1,196 @@
 extends Node3D
-## Escena principal: cuenta los amasados y los convierte en tortillas.
+## Une todo: michis, plato, eventos, interfaz y compras.
 
-const AMASADOS_POR_TORTILLA := 4
-const MAX_TORTILLAS_VISIBLES := 20
-const GROSOR_TORTILLA := 0.022
-const RADIO_PILA := 0.22
-const DESVIO_MAX := 0.03
+const ESCALA_MICHI := 0.45
+const LUGARES_TAPETE: Array[Vector3] = [
+	Vector3(-0.5, 0, 1.35), Vector3(0.0, 0, 1.35), Vector3(0.5, 0, 1.35), Vector3(-1.0, 0, 1.7),
+	Vector3(-1.5, 0, 1.5), Vector3(-1.1, 0, 2.25), Vector3(-1.7, 0, 2.2), Vector3(0.0, 0, 2.3),
+]
+## Posición y giro de cada mesa extra, en el orden en que se compran.
+const LUGARES_MESA: Array[Vector3] = [Vector3(2.15, 0, -0.4), Vector3(1.35, 0, 2.0), Vector3(-2.2, 0, -0.85)]
+const GIROS_MESA: Array[float] = [PI * 0.5, 0.0, 0.0]
+const LUGARES_DORADA: Array[Vector3] = [
+	Vector3(-2.3, 1.4, -2.2), Vector3(0.3, 1.35, -2.2), Vector3(2.4, 1.3, -2.2), Vector3(2.5, 1.0, 1.0),
+	Vector3(-2.4, 0.9, 2.1), Vector3(0.0, 1.9, 0.2), Vector3(-5.0, 1.2, -1.5), Vector3(-5.5, 1.3, 2.8),
+]
+const CARGA_REPARTIDOR_CADA := 12.0
 
-@export var escena_tortilla: PackedScene
+@export var escena_michi: PackedScene
+@export var escena_mesa: PackedScene
+@export var escena_dorada: PackedScene
 
-var tortillas := 0
-var _amasados := 0
+var _amasados := 0.0
+var _hasta_dorada := 35.0
+var _hasta_distraccion := 60.0
+var _hasta_reparto := CARGA_REPARTIDOR_CADA
 
-@onready var _michi: Michi = $Michi
-@onready var _pila: Node3D = $Plato/Pila
+@onready var _michis: Node3D = $Michis
+@onready var _mesas: Node3D = $Mesas
+@onready var _plato: Plato = $Plato
 @onready var _jugador: Jugador = $Jugador
-@onready var _contador: Label = %Contador
-@onready var _progreso: ProgressBar = %Progreso
+@onready var _tienda: Tienda = $Tienda
+@onready var _interfaz: Interfaz = $Interfaz
 
 
 func _ready() -> void:
-	_progreso.max_value = AMASADOS_POR_TORTILLA
-	_michi.amasado.connect(_al_amasar)
-	_jugador.aviso_cambiado.connect(%Aviso.set_text)
+	_poner_mesas()
+	_poner_michis()
+	_jugador.aviso_cambiado.connect(_interfaz.poner_aviso)
 	_jugador.activo_cambiado.connect(_al_activar)
-	_actualizar_interfaz()
+	_tienda.cerrada.connect(_jugador.activar.bind(true))
+	_tienda.abierta.connect(_jugador.activar.bind(false))
+	_tienda.siesta_pedida.connect(_dormir)
+	$Contenedor.entregado.connect(func(pago: float) -> void: _interfaz.noticia("+%s" % Numeros.dinero(pago)))
+	Partida.comprada.connect(_al_comprar)
+	Partida.por_guardar.connect(_anotar_michis)
+	if Partida.regalo_fuera > 0.0:
+		_interfaz.noticia("Mientras no estabas, tus michis hicieron %s tortillas" % Numeros.texto(Partida.regalo_fuera))
+		Partida.regalo_fuera = 0.0
 
+
+func _process(delta: float) -> void:
+	_hasta_dorada -= delta
+	if _hasta_dorada <= 0.0:
+		_hasta_dorada = randf_range(35.0, 60.0)
+		_aparecer_dorada()
+	_hasta_distraccion -= delta
+	if _hasta_distraccion <= 0.0:
+		_hasta_distraccion = randf_range(40.0, 70.0)
+		_distraer_alguno()
+	_hasta_reparto -= delta
+	if _hasta_reparto <= 0.0:
+		_hasta_reparto = CARGA_REPARTIDOR_CADA
+		_repartir()
+
+
+func _exit_tree() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+# --- Michis y mesas ---
+
+func _poner_mesas() -> void:
+	for i in range(_mesas.get_child_count(), mini(Partida.nivel(&"mesa"), LUGARES_MESA.size())):
+		var mesa: Node3D = escena_mesa.instantiate()
+		mesa.position = LUGARES_MESA[i]
+		mesa.rotation.y = GIROS_MESA[i]
+		_mesas.add_child(mesa)
+
+
+func _poner_michis() -> void:
+	if Partida.michis.is_empty():
+		_nuevo_michi(0, Transform3D(Basis(Vector3.UP, 0.12), Vector3(-0.35, 0.85, -0.2)), true)
+	for datos: Dictionary in Partida.michis:
+		var p: Array = datos.lugar
+		_nuevo_michi(int(datos.raza), Transform3D(Basis(Vector3.UP, p[3]), Vector3(p[0], p[1], p[2])), datos.en_mesa)
+	# Por si se compró un michi y el juego se cerró antes de acomodarlo.
+	while _michis.get_child_count() < 1 + Partida.nivel(&"michi"):
+		_adoptar()
+
+
+func _nuevo_michi(raza: int, lugar: Transform3D, en_mesa: bool) -> Michi:
+	var michi: Michi = escena_michi.instantiate()
+	michi.raza = raza
+	michi.scale = Vector3.ONE * ESCALA_MICHI
+	_michis.add_child(michi)
+	michi.instalar(lugar.scaled_local(Vector3.ONE * ESCALA_MICHI), en_mesa)
+	michi.amasado.connect(_al_amasar)
+	michi.ronroneo_iniciado.connect(func(_m: Michi) -> void: _interfaz.noticia("¡Modo ronroneo! Este michi trabaja x3"))
+	return michi
+
+
+## El michi nuevo espera en el primer lugar libre del tapete.
+func _adoptar() -> void:
+	var lugar := LUGARES_TAPETE[-1]
+	for opcion in LUGARES_TAPETE:
+		var libre := _michis.get_children().all(func(m: Michi) -> bool: return m.global_position.distance_to(opcion) > 0.45)
+		if libre and _jugador.global_position.distance_to(opcion) > 0.5:
+			lugar = opcion
+			break
+	_nuevo_michi(_michis.get_child_count() % Michi.RAZAS.size(), Transform3D(Basis.IDENTITY, lugar), false)
+
+
+## Deja en Partida dónde está cada michi para que se guarde.
+func _anotar_michis() -> void:
+	var lista := []
+	for michi: Michi in _michis.get_children():
+		var en_brazos := michi.cargado
+		var p := Vector3(0.0, 0.0, 1.35) if en_brazos else michi.global_position
+		lista.append({
+			"raza": michi.raza, "en_mesa": michi.en_mesa and not en_brazos,
+			"lugar": [p.x, p.y, p.z, michi.global_rotation.y],
+		})
+	Partida.michis = lista
+
+
+# --- Producción ---
+
+func _al_amasar(michi: Michi, por_clic: bool) -> void:
+	_amasados += Partida.amasados_por_clic() if por_clic else 1.0
+	var hechas := floorf(_amasados / Partida.AMASADOS_POR_TORTILLA)
+	if hechas >= 1.0:
+		_amasados -= hechas * Partida.AMASADOS_POR_TORTILLA
+		Partida.sumar_al_plato(hechas)
+		_plato.lanzar_desde(michi.get_node("Masa").global_position + Vector3.UP * 0.2)
+	_interfaz.poner_progreso(_amasados / Partida.AMASADOS_POR_TORTILLA)
+
+
+func _repartir() -> void:
+	var nivel := Partida.nivel(&"repartidor")
+	if nivel == 0 or Partida.en_plato < 1.0:
+		return
+	var pago := Partida.vender_del_plato(Partida.capacidad() * nivel)
+	_plato.ajustar()
+	_interfaz.noticia("El Bigotes vendió %s" % Numeros.dinero(pago))
+
+
+# --- Eventos ---
+
+func _aparecer_dorada() -> void:
+	var dorada: TortillaDorada = escena_dorada.instantiate()
+	dorada.position = LUGARES_DORADA.pick_random()
+	dorada.atrapada.connect(_al_atrapar)
+	add_child(dorada)
+
+
+func _al_atrapar(_donde: Vector3) -> void:
+	var premio := floorf(20.0 * Partida.precio_tortilla() + Partida.dinero * 0.15)
+	Partida.ganar(premio)
+	$SonidoDorada.play()
+	_interfaz.noticia("¡Tortilla dorada! +%s" % Numeros.dinero(premio))
+
+
+func _distraer_alguno() -> void:
+	var ocupados := _michis.get_children().filter(func(m: Michi) -> bool: return m.puede_trabajar() and m.ronroneo <= 0.0)
+	# Con un solo michi sería puro castigo.
+	if _michis.get_child_count() < 2 or ocupados.is_empty():
+		return
+	(ocupados.pick_random() as Michi).distraer()
+	_interfaz.noticia("Un michi se distrajo con un ovillo")
+
+
+# --- Tienda ---
 
 func _al_activar(activo: bool) -> void:
-	%Pausa.visible = not activo
-	%Mira.visible = activo
+	_interfaz.poner_pausa(not activo and not _tienda.visible)
+	_interfaz.poner_mira(activo)
 
 
-func _al_amasar() -> void:
-	_amasados += 1
-	if _amasados >= AMASADOS_POR_TORTILLA:
-		_amasados = 0
-		tortillas += 1
-		_lanzar_tortilla()
-	_actualizar_interfaz()
+func _al_comprar(id: StringName) -> void:
+	$SonidoCompra.play()
+	match id:
+		&"michi":
+			_adoptar()
+			_interfaz.noticia("Llegó un michi al tapete. ¡Llévalo a una mesa!")
+		&"mesa":
+			_poner_mesas()
+			# Si estabas parado donde cayó la mesa, te hace a un lado.
+			var mesa: Node3D = _mesas.get_child(-1)
+			if _jugador.global_position.distance_to(mesa.global_position) < 1.1:
+				_jugador.global_position = Vector3(0.35, 0.0, 1.1)
 
 
-## La tortilla sale de la masa y cae por física sobre la pila del plato.
-func _lanzar_tortilla() -> void:
-	# Con la pila llena se quita la de abajo y las demás bajan un lugar.
-	if _pila.get_child_count() >= MAX_TORTILLAS_VISIBLES:
-		_pila.get_child(0).free()
-		var lugar := 0
-		for otra: Tortilla in _pila.get_children():
-			if not otra.freeze:
-				otra.sleeping = false # Todavía tiene física: cae sola.
-				continue
-			var desvio := Vector2(otra.position.x, otra.position.z)
-			if desvio.length() < RADIO_PILA:
-				desvio = desvio.limit_length(DESVIO_MAX)
-				otra.position = Vector3(desvio.x, lugar * GROSOR_TORTILLA, desvio.y)
-				lugar += 1
-	var tortilla: Tortilla = escena_tortilla.instantiate()
-	_pila.add_child(tortilla)
-	var origen: Vector3 = _michi.get_node("Masa").global_position + Vector3.UP * 0.2
-	var destino := _pila.global_position + Vector3(randf_range(-0.012, 0.012), 0.0, randf_range(-0.012, 0.012))
-	destino.y += _pila.get_child_count() * GROSOR_TORTILLA
-	# Entre más lejos está el michi, más alto y largo es el vuelo.
-	tortilla.lanzar(origen, destino, clampf(0.4 + origen.distance_to(destino) * 0.14, 0.5, 1.0))
-
-
-func _actualizar_interfaz() -> void:
-	_contador.text = "%d %s" % [tortillas, "tortilla" if tortillas == 1 else "tortillas"]
-	_progreso.value = _amasados
+func _dormir() -> void:
+	Partida.por_guardar.disconnect(_anotar_michis)
+	Partida.dormir_siesta()
+	get_tree().reload_current_scene.call_deferred()

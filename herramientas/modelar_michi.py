@@ -1,16 +1,18 @@
 """Genera las mallas del michi (modelos/*.obj) a partir de formas suaves (SDF).
 
 Uso: python herramientas/modelar_michi.py      (requiere numpy)
-El color va por vértice y la coordenada U guarda el largo del pelo (0 a 1).
+El color o la máscara va por vértice y la coordenada U guarda el largo del pelo (0 a 1).
 El michi mira hacia +Z y la unidad es la misma que en Godot.
 """
 from pathlib import Path
 import numpy as np
 
 SALIDA = Path(__file__).resolve().parent.parent / "modelos"
-NARANJA, RAYA = np.array([.95, .56, .22]), np.array([.76, .34, .10])
+# En las mallas con pelo el color es una máscara: R rayas, G crema, B rosa, negro = base.
+# El shader pone los colores de cada raza.
+NARANJA, RAYA = np.zeros(3), np.array([1., 0, 0])
 OJO = (.205, .01)
-CREMA, ROSA = np.array([1., .93, .82]), np.array([.96, .62, .60])
+CREMA, ROSA = np.array([0, 1., 0]), np.array([0, 0, 1.])
 
 
 # --- Formas -----------------------------------------------------------------

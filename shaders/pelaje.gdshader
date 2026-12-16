@@ -3,6 +3,10 @@ shader_type spatial;
 // La malla base usa INSTANCE_ID 0, así que es la piel.
 render_mode diffuse_lambert_wrap, specular_disabled;
 
+uniform vec3 color_base : source_color = vec3(0.95, 0.56, 0.22);
+uniform vec3 color_rayas : source_color = vec3(0.76, 0.34, 0.10);
+uniform vec3 color_claro : source_color = vec3(1.0, 0.93, 0.82);
+uniform vec3 color_rosa : source_color = vec3(0.96, 0.62, 0.60);
 uniform int capas = 14;
 uniform float largo_pelo = 0.055;
 uniform float densidad = 44.0;
@@ -66,7 +70,8 @@ void fragment() {
 	if (capa > 0.0 && (pelo < 0.05 || capa > alto || cerca > 0.95 * (1.0 - capa / alto) + 0.12)) {
 		discard;
 	}
-	vec3 base = pow(clamp(COLOR.rgb, 0.0, 1.0), vec3(2.2));
+	vec3 m = clamp(COLOR.rgb, 0.0, 1.0);
+	vec3 base = color_base * max(1.0 - m.r - m.g - m.b, 0.0) + color_rayas * m.r + color_claro * m.g + color_rosa * m.b;
 	// En triángulos casi de canto la normal interpolada puede quedar en cero.
 	if (!(dot(NORMAL, NORMAL) > 0.01)) {
 		NORMAL = VIEW;

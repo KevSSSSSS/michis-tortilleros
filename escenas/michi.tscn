@@ -31,18 +31,22 @@
 [ext_resource type="ArrayMesh" path="res://modelos/cara.obj" id="m_cara"]
 
 [sub_resource type="ShaderMaterial" id="pelo"]
+resource_local_to_scene = true
 shader = ExtResource("pelaje")
 
 [sub_resource type="ShaderMaterial" id="pelo_cabeza"]
+resource_local_to_scene = true
 shader = ExtResource("pelaje")
 shader_parameter/largo_pelo = 0.045
 
 [sub_resource type="ShaderMaterial" id="pelo_brazo"]
+resource_local_to_scene = true
 shader = ExtResource("pelaje")
 shader_parameter/largo_pelo = 0.032
 shader_parameter/caida = Vector3(0, 0, 0.4)
 
 [sub_resource type="ShaderMaterial" id="pelo_cola"]
+resource_local_to_scene = true
 shader = ExtResource("pelaje")
 shader_parameter/largo_pelo = 0.06
 shader_parameter/caida = Vector3(0, 0.4, 0)
@@ -50,6 +54,7 @@ shader_parameter/largo_curva = 0.95
 shader_parameter/curva_base = 0.55
 
 [sub_resource type="ShaderMaterial" id="mat_ojo"]
+resource_local_to_scene = true
 shader = ExtResource("ojo")
 shader_parameter/radio = 0.132
 
@@ -57,6 +62,7 @@ shader_parameter/radio = 0.132
 shader = ExtResource("tela")
 
 [sub_resource type="ShaderMaterial" id="mat_masa"]
+resource_local_to_scene = true
 shader = ExtResource("masa")
 
 [sub_resource type="StandardMaterial3D" id="mat_cara"]
@@ -110,6 +116,24 @@ height = 1.5
 [sub_resource type="CylinderShape3D" id="f_bola"]
 radius = 0.52
 height = 0.32
+
+[sub_resource type="StandardMaterial3D" id="estambre"]
+albedo_color = Color(0.86, 0.2, 0.42, 1)
+roughness = 1.0
+
+[sub_resource type="SphereMesh" id="m_ovillo"]
+material = SubResource("estambre")
+radius = 0.2
+height = 0.4
+
+[sub_resource type="StandardMaterial3D" id="hilo"]
+albedo_color = Color(0.97, 0.42, 0.6, 1)
+roughness = 1.0
+
+[sub_resource type="TorusMesh" id="m_hilo"]
+material = SubResource("hilo")
+inner_radius = 0.185
+outer_radius = 0.215
 
 [node name="Michi" type="Node3D"]
 script = ExtResource("gmichi")
@@ -231,3 +255,33 @@ shape = SubResource("f_masa")
 [node name="Sonido" type="Node3D" parent="."]
 position = Vector3(0, 0.7, 0.4)
 script = ExtResource("gsonido")
+
+[node name="Ovillo" type="Node3D" parent="."]
+visible = false
+position = Vector3(0, 0.56, 1.05)
+
+[node name="Bola" type="MeshInstance3D" parent="Ovillo"]
+mesh = SubResource("m_ovillo")
+
+[node name="Hilo1" type="MeshInstance3D" parent="Ovillo"]
+rotation = Vector3(0.4, 0, 0.3)
+mesh = SubResource("m_hilo")
+
+[node name="Hilo2" type="MeshInstance3D" parent="Ovillo"]
+rotation = Vector3(1.4, 0.5, 0)
+mesh = SubResource("m_hilo")
+
+[node name="Hilo3" type="MeshInstance3D" parent="Ovillo"]
+rotation = Vector3(0.6, 0, 1.5)
+mesh = SubResource("m_hilo")
+
+[node name="Letrero" type="Label3D" parent="."]
+visible = false
+position = Vector3(0, 2.15, 0.1)
+pixel_size = 0.006
+billboard = 1
+modulate = Color(1, 0.8, 0.25, 1)
+outline_modulate = Color(0.3, 0.14, 0.07, 1)
+text = "x3"
+font_size = 72
+outline_size = 20

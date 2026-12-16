@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Mejora" format=3]
+
+[ext_resource type="Script" path="res://scripts/mejora.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"mesa"
+nombre = "Otra mesa"
+descripcion = "Más lugar para que trabajen tus michis."
+costo_base = 80.0
+crecimiento = 4.0
+nivel_maximo = 3

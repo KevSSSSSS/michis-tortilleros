@@ -97,9 +97,33 @@ def ronroneo():
     return norma(x) + norma(soplo) * .035 * (1 + np.sin(2 * np.pi * t / d * 2)) / 2
 
 
+def campana(notas, d, tau):
+    """Notas suaves de marimba, una tras otra: (segundo, Hz)."""
+    t = tiempo(d); x = np.zeros(len(t))
+    for t0, f in notas:
+        s = np.maximum(t - t0, 0); on = t >= t0
+        x += on * sube(s, .002) * (np.sin(2 * np.pi * f * s) * np.exp(-s / tau) + .25 * np.sin(2 * np.pi * f * 3.93 * s) * np.exp(-s / (tau * .22)))
+    return x
+
+def moneda():
+    t = tiempo(.5)
+    metal = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t / k) for f, a, k in ((2210, .5, .09), (3370, .35, .06), (4480, .2, .04)))
+    return campana(((0, 784), (.07, 1047)), .5, .12) + metal * .35
+
+def puerta():
+    d = .6; t = tiempo(d); n = len(t)
+    rechinido = filtra(np.sign(np.sin(2 * np.pi * np.cumsum(95 + 55 * np.sin(t * 7)) / FS)), 500, 1500) * np.exp(-((t - .28) / .13) ** 2)
+    golpe = np.sin(2 * np.pi * 85 * t) * np.exp(-t / .05) + norma(filtra(ruido(n), 200, 1200)) * np.exp(-t / .018) * .5
+    return golpe + norma(rechinido) * .16
+
+
 if __name__ == "__main__":
     SALIDA.mkdir(exist_ok=True)
     for i in range(1, 7): guarda(f"masa_{i}", masa(), .8)
     for i in range(1, 5): guarda(f"despegue_{i}", despegue(), .6)
     for i in range(1, 5): guarda(f"tortilla_{i}", tortilla(), .7)
     guarda("ronroneo", ronroneo(), .7, bucle=True)
+    guarda("moneda", moneda(), .55)
+    guarda("puerta", puerta(), .6)
+    guarda("compra", campana(((0, 523), (.08, 659), (.16, 784)), .6, .15), .5)
+    guarda("dorada", campana(((0, 784), (.09, 988), (.18, 1175), (.27, 1568)), 1.0, .24), .5)

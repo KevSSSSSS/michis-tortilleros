@@ -1,9 +1,11 @@
 class_name Michi
 extends Node3D
-## Un michi que amasa la masa que tiene enfrente. El jugador lo puede cargar y cambiar de lugar.
+## Un michi que amasa solo cuando está en una mesa; en otro lugar descansa.
+## El jugador lo puede cargar, acariciar y apurar con clics.
 ## Todo el movimiento secundario (cuerpo, cabeza, cola) sale de resortes.
 
-signal amasado
+signal amasado(michi: Michi, por_clic: bool)
+signal ronroneo_iniciado(michi: Michi)
 
 const HOMBRO := Vector3(0.23, 0.66, 0.16)
 const CUELLO := Vector3(0.0, 1.22, 0.14)
@@ -13,12 +15,32 @@ const HUNDIDO := 0.17
 const GUSTO_POR_CLIC := 0.14
 const ESTIRADO := 0.32 ## Los gatos son líquidos: cuánto se alarga en brazos.
 
+const DURACION_RONRONEO := 8.0
+const BONO_RONRONEO := 3.0
+const DURACION_DISTRACCION := 20.0
+## Colores de cada raza: base, rayas, partes claras, ojo claro y ojo oscuro.
+const RAZAS: Array[Array] = [
+	[Color(0.95, 0.56, 0.22), Color(0.76, 0.34, 0.10), Color(1.0, 0.93, 0.82), Color(0.72, 0.85, 0.35), Color(0.16, 0.42, 0.22)],
+	[Color(0.56, 0.57, 0.60), Color(0.27, 0.28, 0.32), Color(0.95, 0.95, 0.95), Color(0.95, 0.80, 0.30), Color(0.60, 0.38, 0.08)],
+	[Color(0.93, 0.85, 0.72), Color(0.45, 0.30, 0.22), Color(0.98, 0.94, 0.87), Color(0.55, 0.85, 1.0), Color(0.12, 0.38, 0.75)],
+	[Color(0.15, 0.14, 0.17), Color(0.08, 0.07, 0.10), Color(0.24, 0.22, 0.26), Color(1.0, 0.86, 0.30), Color(0.72, 0.48, 0.08)],
+	[Color(0.97, 0.95, 0.92), Color(0.93, 0.62, 0.30), Color(1.0, 1.0, 1.0), Color(0.62, 0.90, 0.80), Color(0.10, 0.45, 0.45)],
+]
+
+@export var raza := 0
+
 var gusto := 0.0 ## De 0 a 1: qué tan contento está. Sube con clics y baja solo.
 
 var cargado := false
 var escala := 1.0
+var en_mesa := true
+var distraido := false
+var ronroneo := 0.0 ## Segundos que le quedan al modo ronroneo.
 
 var _listo := true
+var _hasta_amasar := 1.0
+var _fin_distraccion := 0.0
+var _capas := Pelaje.CAPAS
 var _turno := 0
 var _tiempo := 0.0
 var _parpadeo := 0.0
@@ -40,24 +62,115 @@ var _cola_giro := Resorte.new(1.1, 0.30)
 @onready var _cuerpo: Node3D = $Cuerpo
 @onready var _cabeza: Node3D = $Cabeza
 @onready var _brazos: Array[Node3D] = [$BrazoIzq, $BrazoDer]
+@onready var _pelos: Array[Pelaje] = [$Cuerpo/Pelo, $Cuerpo/Cola, $Cabeza/Pelo, $BrazoIzq, $BrazoDer]
 @onready var _masa: Masa = $Masa
 @onready var _ojo: ShaderMaterial = $Cabeza/OjoIzq.material_override
 @onready var _cola: ShaderMaterial = $Cuerpo/Cola.material_override
 @onready var _sonido: SonidoMichi = $Sonido
 @onready var _solido: StaticBody3D = $Solido
 @onready var _tocable: Area3D = $AreaClic
+@onready var _ovillo: Node3D = $Ovillo
+@onready var _letrero: Label3D = $Letrero
 
 
 func _ready() -> void:
 	for lado in 2:
 		_puntos[lado] = _punto_de_pata(lado, false)
 	escala = global_basis.get_scale().x
+	_vestir()
+	_hasta_amasar = randf_range(0.5, 1.5)
+
+
+func _vestir() -> void:
+	var colores: Array = RAZAS[raza % RAZAS.size()]
+	for malla in _pelos:
+		var pelo: ShaderMaterial = malla.material_override
+		pelo.set_shader_parameter("color_base", colores[0])
+		pelo.set_shader_parameter("color_rayas", colores[1])
+		pelo.set_shader_parameter("color_claro", colores[2])
+	_ojo.set_shader_parameter("piel", colores[0])
+	_ojo.set_shader_parameter("iris_claro", colores[3])
+	_ojo.set_shader_parameter("iris_oscuro", colores[4])
+
+
+# --- Interacción del jugador ---
+
+func aviso(jugador: Jugador) -> String:
+	var hacer := "[Clic] Acariciar"
+	if distraido:
+		hacer = "[Clic] Quitarle el ovillo"
+	elif en_mesa:
+		hacer = "[Clic] Amasar"
+	if jugador.manos_ocupadas():
+		return hacer
+	return hacer + "   ·   [E] Cargar" + ("" if en_mesa else " y llevar a una mesa")
+
+
+func clic(_jugador: Jugador) -> void:
+	if not _listo:
+		return
+	if distraido:
+		atender()
+		return
+	gusto = minf(gusto + GUSTO_POR_CLIC, 1.0)
+	if en_mesa:
+		if gusto >= 1.0 and ronroneo <= 0.0:
+			ronroneo = DURACION_RONRONEO
+			ronroneo_iniciado.emit(self)
+		amasar(true)
+	else:
+		_cuerpo_aplaste.empujar(Vector3(0.0, -0.8, 0.0))
+		_cabeza_giro.empujar(Vector3(0.6, 0.0, randf_range(-1.5, 1.5)))
+
+
+func usar(jugador: Jugador) -> void:
+	if _listo:
+		jugador.tomar(self)
+
+
+## Un ovillo cae en la masa y el michi deja de trabajar hasta que se lo quiten.
+func distraer() -> void:
+	distraido = true
+	_fin_distraccion = DURACION_DISTRACCION
+	_ovillo.show()
+
+
+func atender() -> void:
+	distraido = false
+	_ovillo.hide()
+	gusto = minf(gusto + 0.4, 1.0)
+	_cabeza_pos.empujar(Vector3(0.0, 1.0, 0.0))
+
+
+func puede_trabajar() -> bool:
+	return en_mesa and _listo and not distraido
+
+
+func _trabajar(delta: float) -> void:
+	ronroneo = maxf(ronroneo - delta, 0.0)
+	_letrero.visible = ronroneo > 0.0 or distraido
+	if _letrero.visible:
+		_letrero.text = "?" if distraido else "x%d" % int(BONO_RONRONEO)
+	if distraido:
+		_ovillo.rotation.y += delta * 2.0
+		_fin_distraccion -= delta
+		if _fin_distraccion <= 0.0:
+			distraido = false
+			_ovillo.hide()
+	if not puede_trabajar():
+		return
+	_hasta_amasar -= delta * (BONO_RONRONEO if ronroneo > 0.0 else 1.0)
+	if _hasta_amasar <= 0.0:
+		_hasta_amasar = Partida.ritmo() * randf_range(0.9, 1.1)
+		amasar(false)
 
 
 ## Lo levantan: guarda su masa y cuelga estirado hasta que lo coloquen.
 func cargar() -> void:
 	cargado = true
 	_listo = false
+	distraido = false
+	_ovillo.hide()
 	_solido.collision_layer = 0
 	_tocable.collision_layer = 0
 	for lado in 2:
@@ -70,9 +183,10 @@ func cargar() -> void:
 	_cola_giro.empujar(Vector3(3.0, 0.0, 2.0))
 
 
-## Baja a `lugar` (ya con su escala) y saca su masa para seguir trabajando.
-func colocar(lugar: Transform3D) -> void:
+## Baja a `lugar` (ya con su escala). Solo saca su masa si es una mesa.
+func colocar(lugar: Transform3D, mesa: bool) -> void:
 	cargado = false
+	en_mesa = mesa
 	_cuerpo_aplaste.meta.y = 0.0
 	_solido.collision_layer = Jugador.CAPA_MUNDO
 	_tocable.collision_layer = Jugador.CAPA_TOCABLE
@@ -85,9 +199,20 @@ func _aterrizar() -> void:
 	_cuerpo_aplaste.empujar(Vector3(0.0, -2.6, 0.0))
 	_cabeza_pos.empujar(Vector3(0.0, -1.5, 0.0))
 	gusto = minf(gusto + GUSTO_POR_CLIC, 1.0)
+	if not en_mesa:
+		_listo = true
+		return
 	_masa.show()
 	_sonido.amasar(0)
 	_mover_masa(Vector3.ONE, 0.35, Tween.TRANS_BACK).tween_property(self, "_listo", true, 0.0)
+
+
+## Aparece ya instalado, sin animación (al comprar o al cargar la partida).
+func instalar(lugar: Transform3D, mesa: bool) -> void:
+	global_transform = lugar
+	en_mesa = mesa
+	_masa.visible = mesa
+	_listo = true
 
 
 func _mover_masa(tamano: Vector3, tiempo: float, curva: Tween.TransitionType) -> Tween:
@@ -98,13 +223,10 @@ func _mover_masa(tamano: Vector3, tiempo: float, curva: Tween.TransitionType) ->
 	return _tween_masa
 
 
-func amasar() -> void:
-	if not _listo:
-		return
+func amasar(por_clic: bool) -> void:
 	var lado := _turno
 	_turno = 1 - _turno
 	var signo := -1.0 if lado == 0 else 1.0
-	gusto = minf(gusto + GUSTO_POR_CLIC, 1.0)
 
 	_puntos[lado] = _punto_de_pata(lado, true)
 	_huella[lado] = _masa.nueva_huella(_puntos[lado])
@@ -123,12 +245,15 @@ func amasar() -> void:
 	_cabeza_giro.empujar(Vector3(0.9, 0.0, -signo * 1.1))
 	_cola_giro.empujar(Vector3(signo * 2.5, 0.0, 1.0))
 	_sonido.amasar(lado)
-	amasado.emit()
+	amasado.emit(self, por_clic)
 
 
 func _process(delta: float) -> void:
 	_tiempo += delta
-	gusto = move_toward(gusto, 0.0, delta * 0.16)
+	_trabajar(delta)
+	_ajustar_pelo()
+	# En modo ronroneo se queda contento hasta que termina.
+	gusto = 1.0 if ronroneo > 0.0 else move_toward(gusto, 0.0, delta * 0.16)
 	_sonido.ronronear(gusto)
 
 	# Cuerpo: respira, se aplasta y se ladea conservando el volumen.
@@ -155,6 +280,19 @@ func _process(delta: float) -> void:
 		_mover_brazo(lado)
 
 
+## Con muchos michis en el cuarto, los lejanos dibujan menos capas de pelo.
+func _ajustar_pelo() -> void:
+	var camara := get_viewport().get_camera_3d()
+	if camara == null:
+		return
+	var lejos := camara.global_position.distance_to(global_position)
+	var cuantas := Pelaje.CAPAS if lejos < 1.8 else (9 if lejos < 3.0 else 6)
+	if cuantas != _capas:
+		_capas = cuantas
+		for malla in _pelos:
+			malla.usar_capas(cuantas)
+
+
 func _presionar(cantidad: float, lado: int) -> void:
 	_presion[lado] = cantidad
 	if _huella[lado] >= 0:
@@ -173,6 +311,10 @@ func _punto_de_pata(lado: int, al_azar: bool) -> Vector3:
 func _mover_brazo(lado: int) -> void:
 	var signo := -1.0 if lado == 0 else 1.0
 	var hombro := _cuerpo.transform * Vector3(HOMBRO.x * signo, HOMBRO.y, HOMBRO.z)
+	if not cargado and not en_mesa:
+		# Descansando: patitas juntas al frente.
+		_apuntar_brazo(lado, hombro, Vector3(signo * 0.15, 0.10, 0.50))
+		return
 	if cargado or not _masa.visible:
 		# En brazos las patas cuelgan hacia el frente.
 		var mece := sin(_tiempo * 2.3 + lado) * 0.03

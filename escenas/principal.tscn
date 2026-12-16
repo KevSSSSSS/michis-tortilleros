@@ -6,6 +6,30 @@
 
 [ext_resource type="PackedScene" path="res://escenas/tortilla.tscn" id="3"]
 
+[ext_resource type="PackedScene" path="res://escenas/mesa.tscn" id="mesa"]
+
+[ext_resource type="PackedScene" path="res://escenas/dorada.tscn" id="dorada"]
+
+[ext_resource type="Script" path="res://scripts/plato.gd" id="s_plato"]
+
+[ext_resource type="Script" path="res://scripts/puerta.gd" id="s_puerta"]
+
+[ext_resource type="Script" path="res://scripts/contenedor.gd" id="s_contenedor"]
+
+[ext_resource type="Script" path="res://scripts/interfaz.gd" id="s_interfaz"]
+
+[ext_resource type="Script" path="res://scripts/tienda.gd" id="s_tienda"]
+
+[ext_resource type="AudioStream" path="res://audio/puerta.wav" id="a_puerta"]
+
+[ext_resource type="AudioStream" path="res://audio/moneda.wav" id="a_moneda"]
+
+[ext_resource type="AudioStream" path="res://audio/compra.wav" id="a_compra"]
+
+[ext_resource type="AudioStream" path="res://audio/dorada.wav" id="a_dorada"]
+
+[ext_resource type="AudioStream" path="res://audio/tortilla_1.wav" id="a_tortilla"]
+
 [ext_resource type="Script" path="res://scripts/jugador.gd" id="jug"]
 
 [ext_resource type="Shader" path="res://shaders/azulejo.gdshader" id="azulejo"]
@@ -105,6 +129,24 @@ size = Vector3(6.4, 2.8, 0.2)
 [sub_resource type="BoxShape3D" id="fb_6p4_2p8_0p2"]
 size = Vector3(6.4, 2.8, 0.2)
 
+[sub_resource type="BoxMesh" id="b_0p2_2p8_3p02"]
+size = Vector3(0.2, 2.8, 3.02)
+
+[sub_resource type="BoxShape3D" id="fb_0p2_2p8_3p02"]
+size = Vector3(0.2, 2.8, 3.02)
+
+[sub_resource type="BoxMesh" id="b_0p2_2p8_1p22"]
+size = Vector3(0.2, 2.8, 1.22)
+
+[sub_resource type="BoxShape3D" id="fb_0p2_2p8_1p22"]
+size = Vector3(0.2, 2.8, 1.22)
+
+[sub_resource type="BoxMesh" id="b_0p2_0p76_0p96"]
+size = Vector3(0.2, 0.76, 0.96)
+
+[sub_resource type="BoxShape3D" id="fb_0p2_0p76_0p96"]
+size = Vector3(0.2, 0.76, 0.96)
+
 [sub_resource type="BoxMesh" id="b_0p2_2p8_5p2"]
 size = Vector3(0.2, 2.8, 5.2)
 
@@ -113,6 +155,12 @@ size = Vector3(0.2, 2.8, 5.2)
 
 [sub_resource type="BoxMesh" id="b_6_0p9_0p02"]
 size = Vector3(6, 0.9, 0.02)
+
+[sub_resource type="BoxMesh" id="b_0p02_0p9_2p97"]
+size = Vector3(0.02, 0.9, 2.97)
+
+[sub_resource type="BoxMesh" id="b_0p02_0p9_1p17"]
+size = Vector3(0.02, 0.9, 1.17)
 
 [sub_resource type="BoxMesh" id="b_0p02_0p9_5p2"]
 size = Vector3(0.02, 0.9, 5.2)
@@ -153,9 +201,6 @@ radius = 0.27
 height = 0.025
 
 [sub_resource type="BoxMesh" id="b_1p9_0p06_1p1"]
-size = Vector3(1.9, 0.06, 1.1)
-
-[sub_resource type="BoxShape3D" id="fb_1p9_0p06_1p1"]
 size = Vector3(1.9, 0.06, 1.1)
 
 [sub_resource type="BoxMesh" id="b_0p08_0p79_0p08"]
@@ -203,18 +248,11 @@ bottom_radius = 0.049
 height = 0.2
 radial_segments = 32
 
-[sub_resource type="BoxMesh" id="b_0p06_2p04_0p95"]
-size = Vector3(0.06, 2.04, 0.95)
+[sub_resource type="BoxMesh" id="b_0p26_2p1_0p1"]
+size = Vector3(0.26, 2.1, 0.1)
 
-[sub_resource type="BoxMesh" id="b_0p1_2p1_0p1"]
-size = Vector3(0.1, 2.1, 0.1)
-
-[sub_resource type="BoxMesh" id="b_0p1_0p1_1p14"]
-size = Vector3(0.1, 0.1, 1.14)
-
-[sub_resource type="SphereMesh" id="perilla"]
-radius = 0.035
-height = 0.07
+[sub_resource type="BoxMesh" id="b_0p26_0p1_1p14"]
+size = Vector3(0.26, 0.1, 1.14)
 
 [sub_resource type="StandardMaterial3D" id="laton"]
 albedo_color = Color(0.85, 0.62, 0.25, 1)
@@ -279,15 +317,154 @@ subdivide_depth = 5
 [sub_resource type="ShaderMaterial" id="papel"]
 shader = ExtResource("papel")
 
+[sub_resource type="ShaderMaterial" id="empedrado"]
+shader = ExtResource("azulejo")
+shader_parameter/lado = 0.55
+shader_parameter/fondo = Color(0.66, 0.6, 0.54, 1)
+shader_parameter/junta = Color(0.45, 0.41, 0.37, 1)
+shader_parameter/flor = 0.0
+shader_parameter/brillo = 0.9
+
+[sub_resource type="BoxMesh" id="b_6p4_0p2_9p6"]
+size = Vector3(6.4, 0.2, 9.6)
+
+[sub_resource type="BoxShape3D" id="fb_6p4_0p2_9p6"]
+size = Vector3(6.4, 0.2, 9.6)
+
+[sub_resource type="StandardMaterial3D" id="rosa"]
+albedo_color = Color(0.91, 0.38, 0.5, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="verde"]
+albedo_color = Color(0.36, 0.62, 0.45, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="amarillo"]
+albedo_color = Color(0.97, 0.74, 0.28, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="turquesa"]
+albedo_color = Color(0.22, 0.62, 0.66, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="b_1_3p6_3p2"]
+size = Vector3(1, 3.6, 3.2)
+
+[sub_resource type="BoxShape3D" id="fb_1_3p6_3p2"]
+size = Vector3(1, 3.6, 3.2)
+
+[sub_resource type="BoxMesh" id="b_0p14_0p16_3p2"]
+size = Vector3(0.14, 0.16, 3.2)
+
+[sub_resource type="BoxMesh" id="b_0p06_2_0p85"]
+size = Vector3(0.06, 2, 0.85)
+
+[sub_resource type="BoxMesh" id="b_0p06_0p9_0p8"]
+size = Vector3(0.06, 0.9, 0.8)
+
+[sub_resource type="BoxMesh" id="b_0p06_0p74_0p64"]
+size = Vector3(0.06, 0.74, 0.64)
+
+[sub_resource type="BoxMesh" id="b_1_3p1_3p2"]
+size = Vector3(1, 3.1, 3.2)
+
+[sub_resource type="BoxShape3D" id="fb_1_3p1_3p2"]
+size = Vector3(1, 3.1, 3.2)
+
+[sub_resource type="BoxMesh" id="b_1_3p9_3p2"]
+size = Vector3(1, 3.9, 3.2)
+
+[sub_resource type="BoxShape3D" id="fb_1_3p9_3p2"]
+size = Vector3(1, 3.9, 3.2)
+
+[sub_resource type="BoxMesh" id="b_6p4_2p4_0p2"]
+size = Vector3(6.4, 2.4, 0.2)
+
+[sub_resource type="BoxShape3D" id="fb_6p4_2p4_0p2"]
+size = Vector3(6.4, 2.4, 0.2)
+
+[sub_resource type="BoxMesh" id="b_0p2_2p8_1p4"]
+size = Vector3(0.2, 2.8, 1.4)
+
+[sub_resource type="BoxShape3D" id="fb_0p2_2p8_1p4"]
+size = Vector3(0.2, 2.8, 1.4)
+
+[sub_resource type="BoxMesh" id="b_0p2_2p8_2p6"]
+size = Vector3(0.2, 2.8, 2.6)
+
+[sub_resource type="BoxShape3D" id="fb_0p2_2p8_2p6"]
+size = Vector3(0.2, 2.8, 2.6)
+
+[sub_resource type="BoxMesh" id="b_0p04_0p8_2p9"]
+size = Vector3(0.04, 0.8, 2.9)
+
+[sub_resource type="StandardMaterial3D" id="nopal"]
+albedo_color = Color(0.25, 0.5, 0.24, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="c_0p28_0p2_0p4"]
+top_radius = 0.28
+bottom_radius = 0.2
+height = 0.4
+radial_segments = 32
+
+[sub_resource type="CylinderShape3D" id="fc_0p28_0p2_0p4"]
+radius = 0.28
+height = 0.4
+
+[sub_resource type="SphereMesh" id="nopal_0"]
+radius = 0.34
+height = 0.68
+
+[sub_resource type="SphereMesh" id="nopal_1"]
+radius = 0.22
+height = 0.44
+
+[sub_resource type="SphereMesh" id="nopal_2"]
+radius = 0.2
+height = 0.4
+
+[sub_resource type="StandardMaterial3D" id="contenedor"]
+albedo_color = Color(0.12, 0.45, 0.36, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="contenedor_orilla"]
+albedo_color = Color(0.95, 0.72, 0.22, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="b_0p95_0p08_1p5"]
+size = Vector3(0.95, 0.08, 1.5)
+
+[sub_resource type="BoxMesh" id="b_0p06_0p84_1p5"]
+size = Vector3(0.06, 0.84, 1.5)
+
+[sub_resource type="BoxMesh" id="b_0p95_0p84_0p06"]
+size = Vector3(0.95, 0.84, 0.06)
+
+[sub_resource type="BoxMesh" id="b_0p1_0p05_1p56"]
+size = Vector3(0.1, 0.05, 1.56)
+
+[sub_resource type="BoxMesh" id="b_1_0p05_0p1"]
+size = Vector3(1, 0.05, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="tortillas_fondo"]
+albedo_color = Color(0.9, 0.7, 0.36, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="b_0p86_0p04_1p4"]
+size = Vector3(0.86, 0.04, 1.4)
+
+[sub_resource type="BoxMesh" id="b_0p06_0p9_0p06"]
+size = Vector3(0.06, 0.9, 0.06)
+
+[sub_resource type="BoxMesh" id="b_0p05_0p5_1p5"]
+size = Vector3(0.05, 0.5, 1.5)
+
 [sub_resource type="CylinderMesh" id="c_0p23_0p16_0p03"]
 top_radius = 0.23
 bottom_radius = 0.16
 height = 0.03
 radial_segments = 32
-
-[sub_resource type="CylinderShape3D" id="f_plato"]
-radius = 0.22
-height = 0.03
 
 [sub_resource type="Environment" id="ambiente"]
 background_mode = 1
@@ -322,6 +499,33 @@ top_radius = 0.006
 bottom_radius = 0.006
 height = 0.5
 
+[sub_resource type="BoxShape3D" id="f_mesa"]
+size = Vector3(1.9, 0.06, 1.1)
+
+[sub_resource type="CylinderShape3D" id="f_plato"]
+radius = 0.22
+height = 0.03
+
+[sub_resource type="CylinderShape3D" id="f_area_plato"]
+radius = 0.24
+height = 0.5
+
+[sub_resource type="BoxMesh" id="hoja_puerta"]
+size = Vector3(0.06, 2.02, 0.95)
+
+[sub_resource type="BoxMesh" id="tablero"]
+size = Vector3(0.085, 0.7, 0.65)
+
+[sub_resource type="SphereMesh" id="perilla"]
+radius = 0.035
+height = 0.07
+
+[sub_resource type="BoxShape3D" id="f_hoja"]
+size = Vector3(0.08, 2.04, 0.95)
+
+[sub_resource type="BoxShape3D" id="f_cont"]
+size = Vector3(0.98, 0.96, 1.56)
+
 [sub_resource type="CapsuleShape3D" id="f_jug"]
 radius = 0.24
 height = 1.7
@@ -336,19 +540,63 @@ top_radius = 0.42
 bottom_radius = 0.42
 height = 0.03
 
+[sub_resource type="StyleBoxFlat" id="b_n"]
+bg_color = Color(0.8, 0.36, 0.16, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 9.0
+content_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxFlat" id="b_h"]
+bg_color = Color(0.9, 0.44, 0.2, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 9.0
+content_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxFlat" id="b_p"]
+bg_color = Color(0.66, 0.28, 0.12, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 9.0
+content_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxFlat" id="b_d"]
+bg_color = Color(0.86, 0.79, 0.68, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 9.0
+content_margin_bottom = 9.0
+
 [sub_resource type="StyleBoxFlat" id="barra_fondo"]
 bg_color = Color(0.25, 0.12, 0.07, 0.55)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="barra_llena"]
 bg_color = Color(0.96, 0.55, 0.18, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="mira"]
 bg_color = Color(1, 0.97, 0.9, 1)
@@ -362,9 +610,24 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.3, 0.14, 0.07, 0.8)
 
+[sub_resource type="StyleBoxFlat" id="fondo_tienda"]
+bg_color = Color(0.99, 0.95, 0.86, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+content_margin_left = 28.0
+content_margin_right = 28.0
+content_margin_top = 20.0
+content_margin_bottom = 20.0
+border_width_top = 10
+border_color = Color(0.8, 0.36, 0.16, 1)
+
 [node name="Principal" type="Node3D"]
 script = ExtResource("1")
-escena_tortilla = ExtResource("3")
+escena_michi = ExtResource("2")
+escena_mesa = ExtResource("mesa")
+escena_dorada = ExtResource("dorada")
 
 [node name="Ambiente" type="WorldEnvironment" parent="."]
 environment = SubResource("ambiente")
@@ -387,6 +650,8 @@ shadow_enabled = true
 omni_range = 6.0
 
 [node name="Cocina" type="Node3D" parent="."]
+
+[node name="Patio" type="Node3D" parent="."]
 
 [node name="Piso" type="MeshInstance3D" parent="Cocina"]
 position = Vector3(0, -0.1, 0)
@@ -453,9 +718,19 @@ position = Vector3(0, 1.4, 2.7)
 mesh = SubResource("b_6p4_2p8_0p2")
 material_override = SubResource("pared")
 
-[node name="Izquierda" type="MeshInstance3D" parent="Cocina"]
-position = Vector3(-3.1, 1.4, 0)
-mesh = SubResource("b_0p2_2p8_5p2")
+[node name="IzquierdaA" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-3.1, 1.4, -1.09)
+mesh = SubResource("b_0p2_2p8_3p02")
+material_override = SubResource("pared")
+
+[node name="IzquierdaB" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-3.1, 1.4, 1.99)
+mesh = SubResource("b_0p2_2p8_1p22")
+material_override = SubResource("pared")
+
+[node name="Dintel" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-3.1, 2.42, 0.9)
+mesh = SubResource("b_0p2_0p76_0p96")
 material_override = SubResource("pared")
 
 [node name="Derecha" type="MeshInstance3D" parent="Cocina"]
@@ -468,9 +743,14 @@ position = Vector3(0, 0.45, 2.595)
 mesh = SubResource("b_6_0p9_0p02")
 material_override = SubResource("azul")
 
-[node name="Zoclo2" type="MeshInstance3D" parent="Cocina"]
-position = Vector3(-2.995, 0.45, 0)
-mesh = SubResource("b_0p02_0p9_5p2")
+[node name="Zoclo2A" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-2.995, 0.45, -1.115)
+mesh = SubResource("b_0p02_0p9_2p97")
+material_override = SubResource("azul")
+
+[node name="Zoclo2B" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-2.995, 0.45, 2.015)
+mesh = SubResource("b_0p02_0p9_1p17")
 material_override = SubResource("azul")
 
 [node name="Zoclo3" type="MeshInstance3D" parent="Cocina"]
@@ -578,38 +858,28 @@ position = Vector3(2.83, 1.62, 0.95)
 mesh = SubResource("c_0p07_0p049_0p2")
 material_override = SubResource("azul")
 
-[node name="Puerta" type="MeshInstance3D" parent="Cocina"]
-position = Vector3(-2.97, 1.02, 0.9)
-mesh = SubResource("b_0p06_2p04_0p95")
-material_override = SubResource("azul")
-
 [node name="PuertaMarcoA" type="MeshInstance3D" parent="Cocina"]
-position = Vector3(-2.96, 1.05, 0.38)
-mesh = SubResource("b_0p1_2p1_0p1")
+position = Vector3(-3.1, 1.05, 0.38)
+mesh = SubResource("b_0p26_2p1_0p1")
 material_override = SubResource("madera")
 
 [node name="PuertaMarcoB" type="MeshInstance3D" parent="Cocina"]
-position = Vector3(-2.96, 1.05, 1.42)
-mesh = SubResource("b_0p1_2p1_0p1")
+position = Vector3(-3.1, 1.05, 1.42)
+mesh = SubResource("b_0p26_2p1_0p1")
 material_override = SubResource("madera")
 
 [node name="PuertaMarcoC" type="MeshInstance3D" parent="Cocina"]
-position = Vector3(-2.96, 2.1, 0.9)
-mesh = SubResource("b_0p1_0p1_1p14")
+position = Vector3(-3.1, 2.1, 0.9)
+mesh = SubResource("b_0p26_0p1_1p14")
 material_override = SubResource("madera")
 
-[node name="Perilla" type="MeshInstance3D" parent="Cocina"]
-position = Vector3(-2.91, 1, 1.27)
-mesh = SubResource("perilla")
-material_override = SubResource("laton")
-
 [node name="Costal" type="MeshInstance3D" parent="Cocina"]
-position = Vector3(2.55, 0.3, 2.15)
+position = Vector3(2.7, 0.3, 1.2)
 mesh = SubResource("c_0p2_0p26_0p6")
 material_override = SubResource("yute")
 
 [node name="Maiz" type="MeshInstance3D" parent="Cocina"]
-position = Vector3(2.55, 0.61, 2.15)
+position = Vector3(2.7, 0.61, 1.2)
 mesh = SubResource("c_0p17_0p19_0p04")
 material_override = SubResource("maiz")
 
@@ -829,6 +1099,180 @@ instance_shader_parameters/color = Color(0.48, 0.24, 0.66, 1)
 mesh = SubResource("hoja")
 material_override = SubResource("papel")
 
+[node name="Patio" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-6.4, -0.1, 0.6)
+mesh = SubResource("b_6p4_0p2_9p6")
+material_override = SubResource("empedrado")
+
+[node name="Casa1" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-10.1, 1.8, -2.6)
+mesh = SubResource("b_1_3p6_3p2")
+material_override = SubResource("rosa")
+
+[node name="CasaCornisa1" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-9.57, 3.48, -2.6)
+mesh = SubResource("b_0p14_0p16_3p2")
+material_override = SubResource("cal")
+
+[node name="CasaPuerta1" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-9.58, 1, -3.3)
+mesh = SubResource("b_0p06_2_0p85")
+material_override = SubResource("madera")
+
+[node name="CasaVentana1" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-9.58, 1.55, -1.95)
+mesh = SubResource("b_0p06_0p9_0p8")
+material_override = SubResource("azul")
+
+[node name="CasaVidrio1" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-9.56, 1.55, -1.95)
+mesh = SubResource("b_0p06_0p74_0p64")
+material_override = SubResource("hierro")
+
+[node name="Casa2" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-10.1, 1.55, 0.6)
+mesh = SubResource("b_1_3p1_3p2")
+material_override = SubResource("amarillo")
+
+[node name="CasaCornisa2" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-9.57, 2.98, 0.6)
+mesh = SubResource("b_0p14_0p16_3p2")
+material_override = SubResource("cal")
+
+[node name="CasaPuerta2" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-9.58, 1, -0.1)
+mesh = SubResource("b_0p06_2_0p85")
+material_override = SubResource("madera")
+
+[node name="CasaVentana2" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-9.58, 1.55, 1.25)
+mesh = SubResource("b_0p06_0p9_0p8")
+material_override = SubResource("azul")
+
+[node name="CasaVidrio2" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-9.56, 1.55, 1.25)
+mesh = SubResource("b_0p06_0p74_0p64")
+material_override = SubResource("hierro")
+
+[node name="Casa3" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-10.1, 1.95, 3.8)
+mesh = SubResource("b_1_3p9_3p2")
+material_override = SubResource("turquesa")
+
+[node name="CasaCornisa3" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-9.57, 3.78, 3.8)
+mesh = SubResource("b_0p14_0p16_3p2")
+material_override = SubResource("cal")
+
+[node name="CasaPuerta3" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-9.58, 1, 3.1)
+mesh = SubResource("b_0p06_2_0p85")
+material_override = SubResource("madera")
+
+[node name="CasaVentana3" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-9.58, 1.55, 4.45)
+mesh = SubResource("b_0p06_0p9_0p8")
+material_override = SubResource("azul")
+
+[node name="CasaVidrio3" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-9.56, 1.55, 4.45)
+mesh = SubResource("b_0p06_0p74_0p64")
+material_override = SubResource("hierro")
+
+[node name="BardaA" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-6.4, 1.2, -4.3)
+mesh = SubResource("b_6p4_2p4_0p2")
+material_override = SubResource("verde")
+
+[node name="BardaB" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-6.4, 1.2, 5.5)
+mesh = SubResource("b_6p4_2p4_0p2")
+material_override = SubResource("rosa")
+
+[node name="FachadaA" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-3.2, 1.4, -3.5)
+mesh = SubResource("b_0p2_2p8_1p4")
+material_override = SubResource("amarillo")
+
+[node name="FachadaB" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-3.2, 1.4, 4.1)
+mesh = SubResource("b_0p2_2p8_2p6")
+material_override = SubResource("amarillo")
+
+[node name="FachadaZoclo" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-3.21, 0.4, -1.2)
+mesh = SubResource("b_0p04_0p8_2p9")
+material_override = SubResource("azul")
+
+[node name="Maceta1" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-8.8, 0.2, 4.6)
+mesh = SubResource("c_0p28_0p2_0p4")
+material_override = SubResource("barro")
+
+[node name="Nopal1_1" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-8.8, 0.72, 4.6)
+scale = Vector3(1, 1.35, 0.35)
+mesh = SubResource("nopal_0")
+material_override = SubResource("nopal")
+
+[node name="Nopal1_2" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-8.64, 1.18, 4.62)
+scale = Vector3(1, 1.35, 0.35)
+mesh = SubResource("nopal_1")
+material_override = SubResource("nopal")
+
+[node name="Nopal1_3" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-8.97, 1.12, 4.57)
+scale = Vector3(1, 1.35, 0.35)
+mesh = SubResource("nopal_2")
+material_override = SubResource("nopal")
+
+[node name="Maceta2" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-3.9, 0.2, 4.7)
+mesh = SubResource("c_0p28_0p2_0p4")
+material_override = SubResource("barro")
+
+[node name="Nopal2_1" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-3.9, 0.72, 4.7)
+scale = Vector3(1, 1.35, 0.35)
+mesh = SubResource("nopal_0")
+material_override = SubResource("nopal")
+
+[node name="Nopal2_2" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-3.74, 1.18, 4.72)
+scale = Vector3(1, 1.35, 0.35)
+mesh = SubResource("nopal_1")
+material_override = SubResource("nopal")
+
+[node name="Nopal2_3" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-4.07, 1.12, 4.67)
+scale = Vector3(1, 1.35, 0.35)
+mesh = SubResource("nopal_2")
+material_override = SubResource("nopal")
+
+[node name="Maceta3" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-8.9, 0.2, -3.5)
+mesh = SubResource("c_0p28_0p2_0p4")
+material_override = SubResource("barro")
+
+[node name="Nopal3_1" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-8.9, 0.72, -3.5)
+scale = Vector3(1, 1.35, 0.35)
+mesh = SubResource("nopal_0")
+material_override = SubResource("nopal")
+
+[node name="Nopal3_2" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-8.74, 1.18, -3.48)
+scale = Vector3(1, 1.35, 0.35)
+mesh = SubResource("nopal_1")
+material_override = SubResource("nopal")
+
+[node name="Nopal3_3" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-9.07, 1.12, -3.53)
+scale = Vector3(1, 1.35, 0.35)
+mesh = SubResource("nopal_2")
+material_override = SubResource("nopal")
+
 [node name="Foco" type="MeshInstance3D" parent="Cocina"]
 position = Vector3(0, 2.22, 0.55)
 cast_shadow = 0
@@ -841,13 +1285,20 @@ cast_shadow = 0
 mesh = SubResource("cable")
 material_override = SubResource("hierro")
 
-[node name="Michi" parent="." instance=ExtResource("2")]
-position = Vector3(-0.35, 0.85, -0.2)
-rotation = Vector3(0, 0.12, 0)
-scale = Vector3(0.45, 0.45, 0.45)
+[node name="Michis" type="Node3D" parent="."]
+
+[node name="Mesas" type="Node3D" parent="."]
+
+[node name="MesaCuerpo" type="StaticBody3D" parent="." groups=["mesas"]]
+
+[node name="Forma" type="CollisionShape3D" parent="MesaCuerpo"]
+position = Vector3(0, 0.82, 0.1)
+shape = SubResource("f_mesa")
 
 [node name="Plato" type="Node3D" parent="."]
 position = Vector3(0.6, 0.85, 0)
+script = ExtResource("s_plato")
+escena_tortilla = ExtResource("3")
 
 [node name="Barro" type="MeshInstance3D" parent="Plato"]
 position = Vector3(0, 0.015, 0)
@@ -856,6 +1307,162 @@ material_override = SubResource("barro")
 
 [node name="Pila" type="Node3D" parent="Plato"]
 position = Vector3(0, 0.041, 0)
+
+[node name="Cuerpo" type="StaticBody3D" parent="Plato"]
+
+[node name="Forma" type="CollisionShape3D" parent="Plato/Cuerpo"]
+position = Vector3(0, 0.015, 0)
+shape = SubResource("f_plato")
+
+[node name="Area" type="Area3D" parent="Plato"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Forma" type="CollisionShape3D" parent="Plato/Area"]
+position = Vector3(0, 0.25, 0)
+shape = SubResource("f_area_plato")
+
+[node name="Puerta" type="Node3D" parent="."]
+position = Vector3(-3.1, 0, 0.42)
+script = ExtResource("s_puerta")
+
+[node name="Hoja" type="Node3D" parent="Puerta"]
+
+[node name="Tabla" type="MeshInstance3D" parent="Puerta/Hoja"]
+position = Vector3(0, 1.02, 0.48)
+mesh = SubResource("hoja_puerta")
+material_override = SubResource("azul")
+
+[node name="Tablero1" type="MeshInstance3D" parent="Puerta/Hoja"]
+position = Vector3(0, 1.5, 0.48)
+mesh = SubResource("tablero")
+material_override = SubResource("turquesa")
+
+[node name="Tablero2" type="MeshInstance3D" parent="Puerta/Hoja"]
+position = Vector3(0, 0.55, 0.48)
+mesh = SubResource("tablero")
+material_override = SubResource("turquesa")
+
+[node name="Perilla1" type="MeshInstance3D" parent="Puerta/Hoja"]
+position = Vector3(0.07, 1, 0.86)
+mesh = SubResource("perilla")
+material_override = SubResource("laton")
+
+[node name="Perilla2" type="MeshInstance3D" parent="Puerta/Hoja"]
+position = Vector3(-0.07, 1, 0.86)
+mesh = SubResource("perilla")
+material_override = SubResource("laton")
+
+[node name="Cuerpo" type="StaticBody3D" parent="Puerta/Hoja"]
+
+[node name="Forma" type="CollisionShape3D" parent="Puerta/Hoja/Cuerpo"]
+position = Vector3(0, 1.02, 0.48)
+shape = SubResource("f_hoja")
+
+[node name="Sonido" type="AudioStreamPlayer3D" parent="Puerta"]
+stream = ExtResource("a_puerta")
+bus = &"ASMR"
+position = Vector3(0, 1, 0.5)
+unit_size = 3.0
+
+[node name="Contenedor" type="Node3D" parent="."]
+position = Vector3(-6.4, 0, 0.9)
+script = ExtResource("s_contenedor")
+
+[node name="Fondo" type="MeshInstance3D" parent="Contenedor"]
+position = Vector3(0, 0.12, 0)
+mesh = SubResource("b_0p95_0p08_1p5")
+material_override = SubResource("contenedor")
+
+[node name="LadoA" type="MeshInstance3D" parent="Contenedor"]
+position = Vector3(-0.45, 0.5, 0)
+mesh = SubResource("b_0p06_0p84_1p5")
+material_override = SubResource("contenedor")
+
+[node name="LadoB" type="MeshInstance3D" parent="Contenedor"]
+position = Vector3(0.45, 0.5, 0)
+mesh = SubResource("b_0p06_0p84_1p5")
+material_override = SubResource("contenedor")
+
+[node name="LadoC" type="MeshInstance3D" parent="Contenedor"]
+position = Vector3(0, 0.5, -0.72)
+mesh = SubResource("b_0p95_0p84_0p06")
+material_override = SubResource("contenedor")
+
+[node name="LadoD" type="MeshInstance3D" parent="Contenedor"]
+position = Vector3(0, 0.5, 0.72)
+mesh = SubResource("b_0p95_0p84_0p06")
+material_override = SubResource("contenedor")
+
+[node name="OrillaA" type="MeshInstance3D" parent="Contenedor"]
+position = Vector3(-0.46, 0.93, 0)
+mesh = SubResource("b_0p1_0p05_1p56")
+material_override = SubResource("contenedor_orilla")
+
+[node name="OrillaB" type="MeshInstance3D" parent="Contenedor"]
+position = Vector3(0.46, 0.93, 0)
+mesh = SubResource("b_0p1_0p05_1p56")
+material_override = SubResource("contenedor_orilla")
+
+[node name="OrillaC" type="MeshInstance3D" parent="Contenedor"]
+position = Vector3(0, 0.93, -0.74)
+mesh = SubResource("b_1_0p05_0p1")
+material_override = SubResource("contenedor_orilla")
+
+[node name="OrillaD" type="MeshInstance3D" parent="Contenedor"]
+position = Vector3(0, 0.93, 0.74)
+mesh = SubResource("b_1_0p05_0p1")
+material_override = SubResource("contenedor_orilla")
+
+[node name="Masa" type="MeshInstance3D" parent="Contenedor"]
+position = Vector3(0, 0.6, 0)
+mesh = SubResource("b_0p86_0p04_1p4")
+material_override = SubResource("tortillas_fondo")
+
+[node name="Poste" type="MeshInstance3D" parent="Contenedor"]
+position = Vector3(-0.42, 1.35, 0)
+mesh = SubResource("b_0p06_0p9_0p06")
+material_override = SubResource("madera")
+
+[node name="Letrero" type="MeshInstance3D" parent="Contenedor"]
+position = Vector3(-0.4, 1.75, 0)
+mesh = SubResource("b_0p05_0p5_1p5")
+material_override = SubResource("madera_clara")
+
+[node name="Texto" type="Label3D" parent="Contenedor"]
+position = Vector3(-0.36, 1.75, 0)
+rotation = Vector3(0, 1.5708, 0)
+text = "TORTILLAS\nse compran"
+font_size = 64
+pixel_size = 0.003
+modulate = Color(1, 0.96, 0.86, 1)
+outline_modulate = Color(0.3, 0.14, 0.07, 1)
+outline_size = 16
+
+[node name="Boca" type="Marker3D" parent="Contenedor"]
+position = Vector3(0, 0.62, 0)
+
+[node name="Cuerpo" type="StaticBody3D" parent="Contenedor"]
+
+[node name="Forma" type="CollisionShape3D" parent="Contenedor/Cuerpo"]
+position = Vector3(0, 0.48, 0)
+shape = SubResource("f_cont")
+
+[node name="Sonido" type="AudioStreamPlayer3D" parent="Contenedor"]
+stream = ExtResource("a_moneda")
+bus = &"ASMR"
+unit_size = 4.0
+
+[node name="SonidoCompra" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("a_compra")
+bus = &"ASMR"
+volume_db = -6.0
+
+[node name="SonidoDorada" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("a_dorada")
+bus = &"ASMR"
+volume_db = -5.0
 
 [node name="Solidos" type="StaticBody3D" parent="."]
 
@@ -891,9 +1498,17 @@ shape = SubResource("f_ventana")
 position = Vector3(0, 1.4, 2.7)
 shape = SubResource("fb_6p4_2p8_0p2")
 
-[node name="Izquierda" type="CollisionShape3D" parent="Solidos"]
-position = Vector3(-3.1, 1.4, 0)
-shape = SubResource("fb_0p2_2p8_5p2")
+[node name="IzquierdaA" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-3.1, 1.4, -1.09)
+shape = SubResource("fb_0p2_2p8_3p02")
+
+[node name="IzquierdaB" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-3.1, 1.4, 1.99)
+shape = SubResource("fb_0p2_2p8_1p22")
+
+[node name="Dintel" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-3.1, 2.42, 0.9)
+shape = SubResource("fb_0p2_0p76_0p96")
 
 [node name="Derecha" type="CollisionShape3D" parent="Solidos"]
 position = Vector3(3.1, 1.4, 0)
@@ -914,10 +1529,6 @@ shape = SubResource("fc_0p25_0p29_0p08")
 [node name="Comal" type="CollisionShape3D" parent="Solidos"]
 position = Vector3(-2.1, 0.98, -2.27)
 shape = SubResource("fc_0p27_0p24_0p025")
-
-[node name="Mesa" type="CollisionShape3D" parent="Solidos"]
-position = Vector3(0, 0.82, 0.1)
-shape = SubResource("fb_1p9_0p06_1p1")
 
 [node name="PataMesa1" type="CollisionShape3D" parent="Solidos"]
 position = Vector3(-0.85, 0.395, -0.35)
@@ -940,19 +1551,59 @@ position = Vector3(2.84, 1.5, 0.2)
 shape = SubResource("fb_0p32_0p04_1p9")
 
 [node name="Costal" type="CollisionShape3D" parent="Solidos"]
-position = Vector3(2.55, 0.3, 2.15)
+position = Vector3(2.7, 0.3, 1.2)
 shape = SubResource("fc_0p2_0p26_0p6")
 
 [node name="Huacal" type="CollisionShape3D" parent="Solidos"]
 position = Vector3(-2.4, 0.2, 2.1)
 shape = SubResource("fb_0p9_0p4_0p75")
 
-[node name="Plato" type="CollisionShape3D" parent="Solidos"]
-position = Vector3(0.6, 0.865, 0)
-shape = SubResource("f_plato")
+[node name="Patio" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-6.4, -0.1, 0.6)
+shape = SubResource("fb_6p4_0p2_9p6")
+
+[node name="Casa1" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-10.1, 1.8, -2.6)
+shape = SubResource("fb_1_3p6_3p2")
+
+[node name="Casa2" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-10.1, 1.55, 0.6)
+shape = SubResource("fb_1_3p1_3p2")
+
+[node name="Casa3" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-10.1, 1.95, 3.8)
+shape = SubResource("fb_1_3p9_3p2")
+
+[node name="BardaA" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-6.4, 1.2, -4.3)
+shape = SubResource("fb_6p4_2p4_0p2")
+
+[node name="BardaB" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-6.4, 1.2, 5.5)
+shape = SubResource("fb_6p4_2p4_0p2")
+
+[node name="FachadaA" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-3.2, 1.4, -3.5)
+shape = SubResource("fb_0p2_2p8_1p4")
+
+[node name="FachadaB" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-3.2, 1.4, 4.1)
+shape = SubResource("fb_0p2_2p8_2p6")
+
+[node name="Maceta1" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-8.8, 0.2, 4.6)
+shape = SubResource("fc_0p28_0p2_0p4")
+
+[node name="Maceta2" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-3.9, 0.2, 4.7)
+shape = SubResource("fc_0p28_0p2_0p4")
+
+[node name="Maceta3" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-8.9, 0.2, -3.5)
+shape = SubResource("fc_0p28_0p2_0p4")
 
 [node name="Jugador" type="CharacterBody3D" parent="."]
-position = Vector3(0, 0, 1.75)
+position = Vector3(0.35, 0, 1.9)
 collision_layer = 2
 collision_mask = 1
 script = ExtResource("jug")
@@ -968,6 +1619,15 @@ current = true
 fov = 68.0
 near = 0.03
 far = 40.0
+
+[node name="Manos" type="Node3D" parent="Jugador/Camara"]
+position = Vector3(0.16, -0.4, -0.62)
+rotation = Vector3(0.12, 0, 0)
+
+[node name="Sonido" type="AudioStreamPlayer" parent="Jugador"]
+stream = ExtResource("a_tortilla")
+bus = &"ASMR"
+volume_db = -6.0
 
 [node name="Guia" type="Node3D" parent="Jugador"]
 visible = false
@@ -985,32 +1645,96 @@ mesh = SubResource("g_masa")
 material_override = SubResource("guia")
 
 [node name="Interfaz" type="CanvasLayer" parent="."]
+script = ExtResource("s_interfaz")
 
 [node name="Caja" type="VBoxContainer" parent="Interfaz"]
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 20.0
-grow_horizontal = 2
+offset_left = 26.0
+offset_top = 18.0
+offset_right = 500.0
+offset_bottom = 150.0
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 4
 
-[node name="Contador" type="Label" parent="Interfaz/Caja"]
-unique_name_in_owner = true
-text = "0 tortillas"
-horizontal_alignment = 1
+[node name="Dinero" type="Label" parent="Interfaz/Caja"]
+text = "$0"
 theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
 theme_override_colors/font_outline_color = Color(0.3, 0.14, 0.07, 1)
 theme_override_constants/outline_size = 14
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 46
+unique_name_in_owner = true
+
+[node name="Tortillas" type="Label" parent="Interfaz/Caja"]
+text = ""
+theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
+theme_override_colors/font_outline_color = Color(0.3, 0.14, 0.07, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 20
+unique_name_in_owner = true
 
 [node name="Progreso" type="ProgressBar" parent="Interfaz/Caja"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(240, 18)
-size_flags_horizontal = 4
+custom_minimum_size = Vector2(240, 12)
+size_flags_horizontal = 0
 mouse_filter = 2
+max_value = 1.0
+step = 0.01
 show_percentage = false
 theme_override_styles/background = SubResource("barra_fondo")
 theme_override_styles/fill = SubResource("barra_llena")
+
+[node name="Bigotes" type="Label" parent="Interfaz/Caja"]
+text = ""
+theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
+theme_override_colors/font_outline_color = Color(0.3, 0.14, 0.07, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 18
+unique_name_in_owner = true
+visible = false
+
+[node name="AyudaTienda" type="Label" parent="Interfaz"]
+text = "[Tab] Tienda"
+theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
+theme_override_colors/font_outline_color = Color(0.3, 0.14, 0.07, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 20
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -220.0
+offset_top = 24.0
+offset_right = -26.0
+offset_bottom = 54.0
+horizontal_alignment = 2
+
+[node name="Guia" type="Label" parent="Interfaz"]
+text = ""
+theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
+theme_override_colors/font_outline_color = Color(0.3, 0.14, 0.07, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+unique_name_in_owner = true
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 24.0
+offset_bottom = 56.0
+horizontal_alignment = 1
+
+[node name="Noticias" type="VBoxContainer" parent="Interfaz"]
+unique_name_in_owner = true
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 96.0
+mouse_filter = 2
+
+[node name="NoticiaBase" type="Label" parent="Interfaz"]
+text = ""
+theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
+theme_override_colors/font_outline_color = Color(0.3, 0.14, 0.07, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 24
+unique_name_in_owner = true
+visible = false
+horizontal_alignment = 1
 
 [node name="Mira" type="Panel" parent="Interfaz"]
 unique_name_in_owner = true
@@ -1027,18 +1751,19 @@ mouse_filter = 2
 theme_override_styles/panel = SubResource("mira")
 
 [node name="Aviso" type="Label" parent="Interfaz"]
+text = ""
+theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
+theme_override_colors/font_outline_color = Color(0.3, 0.14, 0.07, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 26
 unique_name_in_owner = true
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -110.0
-offset_bottom = -70.0
+offset_top = -96.0
+offset_bottom = -56.0
 horizontal_alignment = 1
-theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
-theme_override_colors/font_outline_color = Color(0.3, 0.14, 0.07, 1)
-theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 26
 
 [node name="Pausa" type="ColorRect" parent="Interfaz"]
 unique_name_in_owner = true
@@ -1049,15 +1774,143 @@ mouse_filter = 2
 color = Color(0.16, 0.07, 0.03, 0.6)
 
 [node name="Texto" type="Label" parent="Interfaz/Pausa"]
+text = "Haz clic para jugar
+
+WASD  caminar   ·   Shift  correr   ·   Tab  tienda   ·   Esc  soltar el cursor
+Clic  amasar   ·   E  tomar, colocar y abrir   ·   Rueda  girar al michi"
+theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
+theme_override_colors/font_outline_color = Color(0.3, 0.14, 0.07, 1)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 26
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-text = "Haz clic para jugar
-
-WASD  caminar   ·   Shift  correr   ·   Esc  soltar el cursor
-Clic  amasar   ·   E  cargar o colocar al michi   ·   Rueda  girarlo"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
-theme_override_colors/font_outline_color = Color(0.3, 0.14, 0.07, 1)
-theme_override_font_sizes/font_size = 26
+
+[node name="Tienda" type="CanvasLayer" parent="."]
+layer = 2
+visible = false
+script = ExtResource("s_tienda")
+
+[node name="Sombra" type="ColorRect" parent="Tienda"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.16, 0.07, 0.03, 0.55)
+
+[node name="Centro" type="CenterContainer" parent="Tienda"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Tienda/Centro"]
+custom_minimum_size = Vector2(760, 620)
+theme_override_styles/panel = SubResource("fondo_tienda")
+
+[node name="Todo" type="VBoxContainer" parent="Tienda/Centro/Panel"]
+theme_override_constants/separation = 12
+
+[node name="Cabeza" type="HBoxContainer" parent="Tienda/Centro/Panel/Todo"]
+theme_override_constants/separation = 18
+
+[node name="Titulo" type="Label" parent="Tienda/Centro/Panel/Todo/Cabeza"]
+text = "La tiendita"
+theme_override_colors/font_color = Color(0.3, 0.15, 0.08, 1)
+theme_override_font_sizes/font_size = 34
+size_flags_horizontal = 3
+
+[node name="DineroTienda" type="Label" parent="Tienda/Centro/Panel/Todo/Cabeza"]
+text = "$0"
+theme_override_colors/font_color = Color(0.16, 0.45, 0.3, 1)
+theme_override_font_sizes/font_size = 30
+unique_name_in_owner = true
+
+[node name="Cerrar" type="Button" parent="Tienda/Centro/Panel/Todo/Cabeza"]
+unique_name_in_owner = true
+text = "Cerrar"
+theme_override_colors/font_color = Color(1, 0.98, 0.93, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.95, 0.85, 1)
+theme_override_colors/font_focus_color = Color(1, 0.98, 0.93, 1)
+theme_override_colors/font_disabled_color = Color(0.55, 0.45, 0.37, 1)
+theme_override_font_sizes/font_size = 19
+focus_mode = 0
+theme_override_styles/normal = SubResource("b_n")
+theme_override_styles/hover = SubResource("b_h")
+theme_override_styles/pressed = SubResource("b_p")
+theme_override_styles/disabled = SubResource("b_d")
+
+[node name="Rollo" type="ScrollContainer" parent="Tienda/Centro/Panel/Todo"]
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Lista" type="VBoxContainer" parent="Tienda/Centro/Panel/Todo/Rollo"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_override_constants/separation = 9
+
+[node name="FilaBase" type="HBoxContainer" parent="Tienda/Centro/Panel/Todo/Rollo/Lista"]
+unique_name_in_owner = true
+theme_override_constants/separation = 16
+
+[node name="Textos" type="VBoxContainer" parent="Tienda/Centro/Panel/Todo/Rollo/Lista/FilaBase"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Nombre" type="Label" parent="Tienda/Centro/Panel/Todo/Rollo/Lista/FilaBase/Textos"]
+text = ""
+theme_override_colors/font_color = Color(0.3, 0.15, 0.08, 1)
+theme_override_font_sizes/font_size = 20
+
+[node name="Descripcion" type="Label" parent="Tienda/Centro/Panel/Todo/Rollo/Lista/FilaBase/Textos"]
+text = ""
+theme_override_colors/font_color = Color(0.48, 0.3, 0.19, 1)
+theme_override_font_sizes/font_size = 15
+
+[node name="Comprar" type="Button" parent="Tienda/Centro/Panel/Todo/Rollo/Lista/FilaBase"]
+custom_minimum_size = Vector2(170, 0)
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(1, 0.98, 0.93, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.95, 0.85, 1)
+theme_override_colors/font_focus_color = Color(1, 0.98, 0.93, 1)
+theme_override_colors/font_disabled_color = Color(0.55, 0.45, 0.37, 1)
+theme_override_font_sizes/font_size = 19
+focus_mode = 0
+theme_override_styles/normal = SubResource("b_n")
+theme_override_styles/hover = SubResource("b_h")
+theme_override_styles/pressed = SubResource("b_p")
+theme_override_styles/disabled = SubResource("b_d")
+
+[node name="Raya" type="HSeparator" parent="Tienda/Centro/Panel/Todo"]
+
+[node name="Pie" type="HBoxContainer" parent="Tienda/Centro/Panel/Todo"]
+theme_override_constants/separation = 16
+
+[node name="TextoSiesta" type="Label" parent="Tienda/Centro/Panel/Todo/Pie"]
+text = ""
+theme_override_colors/font_color = Color(0.48, 0.3, 0.19, 1)
+theme_override_font_sizes/font_size = 15
+unique_name_in_owner = true
+size_flags_horizontal = 3
+autowrap_mode = 3
+vertical_alignment = 1
+
+[node name="Siesta" type="Button" parent="Tienda/Centro/Panel/Todo/Pie"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(210, 0)
+size_flags_vertical = 4
+text = "La Siesta"
+theme_override_colors/font_color = Color(1, 0.98, 0.93, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.95, 0.85, 1)
+theme_override_colors/font_focus_color = Color(1, 0.98, 0.93, 1)
+theme_override_colors/font_disabled_color = Color(0.55, 0.45, 0.37, 1)
+theme_override_font_sizes/font_size = 19
+focus_mode = 0
+theme_override_styles/normal = SubResource("b_n")
+theme_override_styles/hover = SubResource("b_h")
+theme_override_styles/pressed = SubResource("b_p")
+theme_override_styles/disabled = SubResource("b_d")

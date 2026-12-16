@@ -7,8 +7,12 @@ const SONIDOS: Array[AudioStream] = [
 	preload("res://audio/tortilla_3.wav"), preload("res://audio/tortilla_4.wav"),
 ]
 const REPOSO := 0.7 ## Segundos tras el primer contacto para quedarse quieta.
+const MALLA := preload("res://modelos/tortilla.obj")
+const SHADER := preload("res://shaders/tortilla.gdshader")
 const LIMITE_ABAJO := -3.0
 const TAMANO := Vector3(0.47, 0.65, 0.47)
+
+static var _material: ShaderMaterial
 
 var _flexion := Resorte.new(5.0, 0.16)
 var _rapidez := 0.0
@@ -16,6 +20,23 @@ var _rapidez := 0.0
 @onready var _disco: MeshInstance3D = $Disco
 @onready var _forma: CollisionShape3D = $Forma
 @onready var _sonido: AudioStreamPlayer3D = $Sonido
+
+
+## Una tortilla sin física, para adornos y animaciones.
+static func solo_malla() -> MeshInstance3D:
+	var disco := MeshInstance3D.new()
+	disco.mesh = MALLA
+	disco.material_override = _material_comun()
+	disco.scale = TAMANO
+	disco.set_instance_shader_parameter("semilla", randf() * TAU)
+	return disco
+
+
+static func _material_comun() -> ShaderMaterial:
+	if _material == null:
+		_material = ShaderMaterial.new()
+		_material.shader = SHADER
+	return _material
 
 
 func _ready() -> void:
