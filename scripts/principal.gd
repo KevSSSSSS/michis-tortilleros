@@ -3,7 +3,7 @@ extends Node3D
 
 const AMASADOS_POR_TORTILLA := 4
 const MAX_TORTILLAS_VISIBLES := 20
-const GROSOR_TORTILLA := 0.045
+const GROSOR_TORTILLA := 0.036
 
 @export var escena_tortilla: PackedScene
 
@@ -31,21 +31,19 @@ func _al_amasar() -> void:
 	_actualizar_interfaz()
 
 
-## La tortilla sale de la masa y salta a la pila del plato.
+## La tortilla sale de la masa y cae por física sobre la pila del plato.
 func _lanzar_tortilla() -> void:
-	var lugar := _pila.get_child_count()
-	if lugar >= MAX_TORTILLAS_VISIBLES:
-		return
-	var tortilla: Node3D = escena_tortilla.instantiate()
+	# Con la pila llena se quita la de abajo y las demás se acomodan solas.
+	if _pila.get_child_count() >= MAX_TORTILLAS_VISIBLES:
+		_pila.get_child(0).free()
+		for otra: Tortilla in _pila.get_children():
+			otra.sleeping = false
+	var tortilla: Tortilla = escena_tortilla.instantiate()
 	_pila.add_child(tortilla)
-	tortilla.rotation.y = randf() * TAU
-	var inicio := _pila.to_local(_michi.get_node("Masa").global_position)
-	var destino := Vector3(randf_range(-0.03, 0.03), lugar * GROSOR_TORTILLA, randf_range(-0.03, 0.03))
-	var volar := func(t: float) -> void:
-		tortilla.position = inicio.lerp(destino, t) + Vector3.UP * sin(t * PI) * 0.9
-		tortilla.scale = Vector3.ONE * lerpf(0.3, 1.0, t)
-	volar.call(0.0)
-	tortilla.create_tween().tween_method(volar, 0.0, 1.0, 0.45)
+	var origen: Vector3 = _michi.get_node("Masa").global_position + Vector3.UP * 0.45
+	var destino := _pila.global_position + Vector3(randf_range(-0.03, 0.03), 0.0, randf_range(-0.03, 0.03))
+	destino.y += _pila.get_child_count() * GROSOR_TORTILLA
+	tortilla.lanzar(origen, destino, 0.6)
 
 
 func _actualizar_interfaz() -> void:
