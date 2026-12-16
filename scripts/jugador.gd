@@ -31,6 +31,8 @@ const CENTRO_ESPACIO := 0.5
 var activo := false
 var cargado: Michi = null
 
+var forma_apuntada := -1 ## Qué forma del cuerpo se mira; así una zona sabe cuál michi es.
+
 var _apuntado: Node = null
 var _aviso := ""
 var _giro := 0.0
@@ -119,19 +121,22 @@ func _process(delta: float) -> void:
 	_camara.position.y = ALTURA_OJOS + sin(_paso) * 0.012 * minf(rapidez, 3.0)
 	if cargado:
 		_llevar(delta)
+	elif activo and Input.is_action_pressed(&"amasar") and _apuntado and _apuntado.has_method(&"mantener"):
+		_apuntado.mantener(self, delta)
 
 
 ## Lo que se mira puede ser una parte del objeto: sube hasta quien sepa usarse.
 func _buscar_objeto() -> Node:
 	var golpe := _rayo(CAPA_MUNDO | CAPA_TOCABLE, true)
 	var nodo: Node = null if golpe.is_empty() else golpe.collider
+	forma_apuntada = golpe.get("shape", -1)
 	while nodo and not nodo.has_method(&"usar"):
 		nodo = nodo.get_parent()
 	return nodo
 
 
 func manos_ocupadas() -> bool:
-	return cargado != null or Partida.en_manos >= 1.0
+	return cargado != null or Partida.lleva_algo()
 
 
 func lugar_manos() -> Vector3:
@@ -162,12 +167,12 @@ func _colocar() -> void:
 ## Las tortillas que llevas se ven apiladas en tus manos.
 func _mostrar_manos() -> void:
 	var cuantas := 0
-	if Partida.en_manos >= 1.0:
+	if Partida.lleva_algo():
 		cuantas = clampi(ceili(Partida.en_manos / Partida.capacidad() * MAX_EN_MANOS), 1, MAX_EN_MANOS)
 	while _manos.get_child_count() > cuantas:
 		_manos.get_child(-1).free()
 	while _manos.get_child_count() < cuantas:
-		var tortilla := Tortilla.solo_malla()
+		var tortilla := Tortilla.solo_malla(Partida.tinte_manos())
 		tortilla.position = Vector3(randf_range(-0.008, 0.008), _manos.get_child_count() * 0.02, randf_range(-0.008, 0.008))
 		tortilla.rotation.y = randf() * TAU
 		_manos.add_child(tortilla)

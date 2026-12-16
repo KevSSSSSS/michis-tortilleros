@@ -11,7 +11,7 @@ Juego incremental en 3D: los gatos amasan, tú vendes las tortillas.
 | Tecla | Acción |
 | --- | --- |
 | WASD | Caminar (Shift para correr) |
-| Clic | Amasar, quitar el ovillo, atrapar la tortilla dorada |
+| Clic | Amasar, dar de comer a un michi dormido (mantenerlo), quitar el ovillo, atrapar la tortilla dorada |
 | E o clic derecho | Cargar o colocar al michi, tomar y entregar tortillas, abrir la puerta |
 | Tab | Tienda |
 | Rueda, Q y R | Girar al michi antes de colocarlo |
@@ -32,12 +32,16 @@ Juego incremental en 3D: los gatos amasan, tú vendes las tortillas.
 | Negro | Más tortillas doradas y con mejor premio |
 | Blanco | Las tortillas se venden más caras |
 
+- **Callejeros:** en el callejón del patio duermen 40 michis. Mantén clic con tortillas en las manos para despertarlos: se quedan amasando ahí y su montón crece. Cada tortilla sirve para vender o para despertar a otro.
+- **Zonas:** el mercado (80 michis) y la fábrica (120) se abren pagando en su reja. Sus tortillas valen por 5 y por 30. Despertar a toda una zona sube el precio de todo x1.5.
+- **Montañas:** las tortillas que no vendes se apilan de verdad y pueden inundar la cocina.
+
 - **Modo ronroneo:** al llenar de clics a un michi, trabaja x3 por 8 segundos.
 - **Tortilla dorada:** aparece más o menos cada minuto y da un premio si la atrapas.
 - **Ovillo:** con 2 michis o más, a veces uno se distrae hasta que le quitas el ovillo.
 - **La Siesta:** reinicia la ronda a cambio de bigotes dorados, que suben las ganancias para siempre.
 
-Los precios están en `datos/razas/` (michis) y `datos/mejoras/` (lo demás) y se editan desde el inspector. Las demás reglas están en `scripts/partida.gd`.
+Los precios están en `datos/razas/` (michis), `datos/zonas/` (callejeros y rejas) y `datos/mejoras/` (lo demás) y se editan desde el inspector. Las demás reglas están en `scripts/partida.gd`.
 La partida se guarda sola en `user://partida.json` (en Windows, `%APPDATA%/Godot/app_userdata/Michis Tortilleros`). Para empezar de cero, borra ese archivo.
 
 ## Herramientas

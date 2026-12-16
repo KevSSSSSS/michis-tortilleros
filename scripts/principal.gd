@@ -1,3 +1,4 @@
+class_name Principal
 extends Node3D
 ## Une todo: michis, plato, eventos, interfaz y compras.
 
@@ -42,7 +43,12 @@ func _ready() -> void:
 	_tienda.cerrada.connect(_jugador.activar.bind(true))
 	_tienda.abierta.connect(_jugador.activar.bind(false))
 	_tienda.siesta_pedida.connect(_dormir)
-	$Contenedor.entregado.connect(_al_vender)
+	for contenedor: Contenedor in get_tree().get_nodes_in_group(&"contenedores"):
+		contenedor.entregado.connect(_al_vender)
+	for zona: Zona in get_tree().get_nodes_in_group(&"zonas"):
+		zona.completada.connect(_al_completar)
+	for reja: Reja in get_tree().get_nodes_in_group(&"rejas"):
+		reja.abierta.connect(_al_abrir)
 	_monedas.cobrada.connect(_interfaz.cobrar_moneda)
 	Partida.comprada.connect(_al_comprar)
 	Partida.por_guardar.connect(_anotar_michis)
@@ -161,17 +167,19 @@ func _al_prensar(michi: Michi, tortillas: float) -> void:
 
 func _repartir() -> void:
 	var nivel := Partida.nivel(&"repartidor")
-	if nivel == 0 or Partida.en_plato < 1.0:
+	if nivel == 0:
 		return
-	var pago := Partida.vender_del_plato(Partida.capacidad() * nivel)
+	var pago := Partida.vender_guardadas(Partida.capacidad() * nivel)
+	if pago <= 0.0:
+		return
 	_plato.ajustar()
 	_interfaz.noticia("El Bigotes vendió %s" % Numeros.dinero(pago))
 
 
 ## El contador sube moneda por moneda, conforme llegan a tus manos.
-func _al_vender(pago: float) -> void:
+func _al_vender(pago: float, donde: Vector3) -> void:
 	_interfaz.esperar_monedas(pago)
-	_monedas.brotar($Contenedor/Boca.global_position, pago)
+	_monedas.brotar(donde, pago)
 	_interfaz.noticia("+%s" % Numeros.dinero(pago))
 
 
@@ -200,6 +208,17 @@ func _distraer_alguno() -> void:
 		return
 	(ocupados.pick_random() as Michi).distraer()
 	_interfaz.noticia("Un michi se distrajo con un ovillo")
+
+
+func _al_completar(zona: int) -> void:
+	$SonidoDorada.play()
+	_interfaz.noticia("¡%s completo! Todas tus tortillas valen x%.1f" % [Partida.ZONAS[zona].nombre, Partida.BONO_ZONA])
+
+
+func _al_abrir(zona: int) -> void:
+	$SonidoCompra.play()
+	var datos := Partida.ZONAS[zona]
+	_interfaz.noticia("¡Abriste %s! Cada tortilla de ahí vale por %d" % [datos.nombre, int(datos.valor_tortilla)])
 
 
 # --- Tienda ---

@@ -10,6 +10,14 @@
 
 [ext_resource type="PackedScene" path="res://escenas/dorada.tscn" id="dorada"]
 
+[ext_resource type="PackedScene" path="res://escenas/contenedor.tscn" id="contenedor"]
+
+[ext_resource type="PackedScene" path="res://escenas/zona.tscn" id="zona"]
+
+[ext_resource type="PackedScene" path="res://escenas/reja.tscn" id="reja"]
+
+[ext_resource type="Script" path="res://scripts/inundacion.gd" id="s_inundacion"]
+
 [ext_resource type="PackedScene" path="res://escenas/moneda_interfaz.tscn" id="moneda_ui"]
 
 [ext_resource type="Texture2D" path="res://iconos/moneda.png" id="i_moneda"]
@@ -38,8 +46,6 @@
 
 [ext_resource type="Script" path="res://scripts/puerta.gd" id="s_puerta"]
 
-[ext_resource type="Script" path="res://scripts/contenedor.gd" id="s_contenedor"]
-
 [ext_resource type="Script" path="res://scripts/interfaz.gd" id="s_interfaz"]
 
 [ext_resource type="Script" path="res://scripts/tienda.gd" id="s_tienda"]
@@ -49,8 +55,6 @@
 [ext_resource type="AudioStream" path="res://audio/cobro.wav" id="a_cobro"]
 
 [ext_resource type="AudioStream" path="res://audio/puerta.wav" id="a_puerta"]
-
-[ext_resource type="AudioStream" path="res://audio/moneda.wav" id="a_moneda"]
 
 [ext_resource type="AudioStream" path="res://audio/compra.wav" id="a_compra"]
 
@@ -345,6 +349,18 @@ subdivide_depth = 5
 [sub_resource type="ShaderMaterial" id="papel"]
 shader = ExtResource("papel")
 
+[sub_resource type="StandardMaterial3D" id="verdura"]
+albedo_color = Color(0.35, 0.62, 0.22, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="fruta1"]
+albedo_color = Color(0.97, 0.55, 0.12, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="fruta2"]
+albedo_color = Color(0.85, 0.18, 0.15, 1)
+roughness = 0.9
+
 [sub_resource type="ShaderMaterial" id="empedrado"]
 shader = ExtResource("azulejo")
 shader_parameter/lado = 0.55
@@ -405,11 +421,306 @@ size = Vector3(1, 3.9, 3.2)
 [sub_resource type="BoxShape3D" id="fb_1_3p9_3p2"]
 size = Vector3(1, 3.9, 3.2)
 
-[sub_resource type="BoxMesh" id="b_6p4_2p4_0p2"]
-size = Vector3(6.4, 2.4, 0.2)
+[sub_resource type="BoxMesh" id="b_2_2p4_0p2"]
+size = Vector3(2, 2.4, 0.2)
 
-[sub_resource type="BoxShape3D" id="fb_6p4_2p4_0p2"]
-size = Vector3(6.4, 2.4, 0.2)
+[sub_resource type="BoxShape3D" id="fb_2_2p4_0p2"]
+size = Vector3(2, 2.4, 0.2)
+
+[sub_resource type="BoxMesh" id="b_0p26_2p75_0p34"]
+size = Vector3(0.26, 2.75, 0.34)
+
+[sub_resource type="BoxShape3D" id="fb_0p26_2p75_0p34"]
+size = Vector3(0.26, 2.75, 0.34)
+
+[sub_resource type="BoxMesh" id="b_2p9_0p24_0p36"]
+size = Vector3(2.9, 0.24, 0.36)
+
+[sub_resource type="StandardMaterial3D" id="lila"]
+albedo_color = Color(0.62, 0.5, 0.8, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="durazno"]
+albedo_color = Color(0.96, 0.6, 0.42, 1)
+roughness = 0.9
+
+[sub_resource type="ShaderMaterial" id="tierra"]
+shader = ExtResource("azulejo")
+shader_parameter/lado = 0.8
+shader_parameter/fondo = Color(0.6, 0.5, 0.42, 1)
+shader_parameter/junta = Color(0.46, 0.37, 0.31, 1)
+shader_parameter/flor = 0.0
+shader_parameter/brillo = 0.95
+
+[sub_resource type="BoxMesh" id="b_6p4_0p2_12"]
+size = Vector3(6.4, 0.2, 12)
+
+[sub_resource type="BoxShape3D" id="fb_6p4_0p2_12"]
+size = Vector3(6.4, 0.2, 12)
+
+[sub_resource type="BoxMesh" id="b_0p6_3p4_2p95"]
+size = Vector3(0.6, 3.4, 2.95)
+
+[sub_resource type="BoxShape3D" id="fb_0p6_3p4_2p95"]
+size = Vector3(0.6, 3.4, 2.95)
+
+[sub_resource type="BoxMesh" id="b_0p12_0p16_2p95"]
+size = Vector3(0.12, 0.16, 2.95)
+
+[sub_resource type="BoxMesh" id="b_0p06_0p95_0p8"]
+size = Vector3(0.06, 0.95, 0.8)
+
+[sub_resource type="BoxMesh" id="b_0p06_0p78_0p62"]
+size = Vector3(0.06, 0.78, 0.62)
+
+[sub_resource type="BoxMesh" id="b_0p6_4p1_2p95"]
+size = Vector3(0.6, 4.1, 2.95)
+
+[sub_resource type="BoxShape3D" id="fb_0p6_4p1_2p95"]
+size = Vector3(0.6, 4.1, 2.95)
+
+[sub_resource type="BoxMesh" id="b_0p6_3_2p95"]
+size = Vector3(0.6, 3, 2.95)
+
+[sub_resource type="BoxShape3D" id="fb_0p6_3_2p95"]
+size = Vector3(0.6, 3, 2.95)
+
+[sub_resource type="BoxMesh" id="b_0p6_3p8_2p95"]
+size = Vector3(0.6, 3.8, 2.95)
+
+[sub_resource type="BoxShape3D" id="fb_0p6_3p8_2p95"]
+size = Vector3(0.6, 3.8, 2.95)
+
+[sub_resource type="BoxMesh" id="b_0p6_3p1_2p95"]
+size = Vector3(0.6, 3.1, 2.95)
+
+[sub_resource type="BoxShape3D" id="fb_0p6_3p1_2p95"]
+size = Vector3(0.6, 3.1, 2.95)
+
+[sub_resource type="BoxMesh" id="b_0p6_4p3_2p95"]
+size = Vector3(0.6, 4.3, 2.95)
+
+[sub_resource type="BoxShape3D" id="fb_0p6_4p3_2p95"]
+size = Vector3(0.6, 4.3, 2.95)
+
+[sub_resource type="ShaderMaterial" id="loseta"]
+shader = ExtResource("azulejo")
+shader_parameter/lado = 0.7
+shader_parameter/fondo = Color(0.78, 0.6, 0.44, 1)
+shader_parameter/junta = Color(0.58, 0.42, 0.32, 1)
+shader_parameter/flor = 0.0
+shader_parameter/brillo = 0.9
+
+[sub_resource type="BoxMesh" id="b_6p8_2p6_0p2"]
+size = Vector3(6.8, 2.6, 0.2)
+
+[sub_resource type="BoxShape3D" id="fb_6p8_2p6_0p2"]
+size = Vector3(6.8, 2.6, 0.2)
+
+[sub_resource type="BoxMesh" id="b_16_0p2_15p7"]
+size = Vector3(16, 0.2, 15.7)
+
+[sub_resource type="BoxShape3D" id="fb_16_0p2_15p7"]
+size = Vector3(16, 0.2, 15.7)
+
+[sub_resource type="BoxMesh" id="b_0p6_4p2_3p1"]
+size = Vector3(0.6, 4.2, 3.1)
+
+[sub_resource type="BoxShape3D" id="fb_0p6_4p2_3p1"]
+size = Vector3(0.6, 4.2, 3.1)
+
+[sub_resource type="BoxMesh" id="b_0p12_0p16_3p1"]
+size = Vector3(0.12, 0.16, 3.1)
+
+[sub_resource type="BoxMesh" id="b_0p6_3p5_3p1"]
+size = Vector3(0.6, 3.5, 3.1)
+
+[sub_resource type="BoxShape3D" id="fb_0p6_3p5_3p1"]
+size = Vector3(0.6, 3.5, 3.1)
+
+[sub_resource type="BoxMesh" id="b_0p6_3p9_3p1"]
+size = Vector3(0.6, 3.9, 3.1)
+
+[sub_resource type="BoxShape3D" id="fb_0p6_3p9_3p1"]
+size = Vector3(0.6, 3.9, 3.1)
+
+[sub_resource type="BoxMesh" id="b_0p6_3p6_3p1"]
+size = Vector3(0.6, 3.6, 3.1)
+
+[sub_resource type="BoxShape3D" id="fb_0p6_3p6_3p1"]
+size = Vector3(0.6, 3.6, 3.1)
+
+[sub_resource type="BoxMesh" id="b_0p6_4p4_3p1"]
+size = Vector3(0.6, 4.4, 3.1)
+
+[sub_resource type="BoxShape3D" id="fb_0p6_4p4_3p1"]
+size = Vector3(0.6, 4.4, 3.1)
+
+[sub_resource type="BoxMesh" id="b_0p6_3p3_3p1"]
+size = Vector3(0.6, 3.3, 3.1)
+
+[sub_resource type="BoxShape3D" id="fb_0p6_3p3_3p1"]
+size = Vector3(0.6, 3.3, 3.1)
+
+[sub_resource type="BoxMesh" id="b_16_3p8_0p3"]
+size = Vector3(16, 3.8, 0.3)
+
+[sub_resource type="BoxShape3D" id="fb_16_3p8_0p3"]
+size = Vector3(16, 3.8, 0.3)
+
+[sub_resource type="BoxMesh" id="b_16_0p2_0p14"]
+size = Vector3(16, 0.2, 0.14)
+
+[sub_resource type="StandardMaterial3D" id="lona1"]
+albedo_color = Color(0.9, 0.25, 0.25, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="lona2"]
+albedo_color = Color(0.98, 0.95, 0.88, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="b_1p7_0p9_0p8"]
+size = Vector3(1.7, 0.9, 0.8)
+
+[sub_resource type="BoxShape3D" id="fb_1p7_0p9_0p8"]
+size = Vector3(1.7, 0.9, 0.8)
+
+[sub_resource type="BoxMesh" id="lona_tira"]
+size = Vector3(0.32, 0.05, 1.5)
+
+[sub_resource type="SphereMesh" id="fruta"]
+radius = 0.16
+height = 0.3
+
+[sub_resource type="ShaderMaterial" id="ladrillo"]
+shader = ExtResource("azulejo")
+shader_parameter/lado = 0.5
+shader_parameter/fondo = Color(0.62, 0.28, 0.22, 1)
+shader_parameter/junta = Color(0.45, 0.22, 0.18, 1)
+shader_parameter/flor = 0.0
+shader_parameter/brillo = 0.95
+
+[sub_resource type="ShaderMaterial" id="cemento"]
+shader = ExtResource("azulejo")
+shader_parameter/lado = 1.1
+shader_parameter/fondo = Color(0.55, 0.55, 0.58, 1)
+shader_parameter/junta = Color(0.42, 0.42, 0.46, 1)
+shader_parameter/flor = 0.0
+shader_parameter/brillo = 0.8
+
+[sub_resource type="StandardMaterial3D" id="acero"]
+albedo_color = Color(0.55, 0.6, 0.66, 1)
+roughness = 0.35
+metallic = 0.5
+
+[sub_resource type="BoxMesh" id="b_20_0p2_17p2"]
+size = Vector3(20, 0.2, 17.2)
+
+[sub_resource type="BoxShape3D" id="fb_20_0p2_17p2"]
+size = Vector3(20, 0.2, 17.2)
+
+[sub_resource type="BoxMesh" id="b_8p8_3p4_0p2"]
+size = Vector3(8.8, 3.4, 0.2)
+
+[sub_resource type="BoxShape3D" id="fb_8p8_3p4_0p2"]
+size = Vector3(8.8, 3.4, 0.2)
+
+[sub_resource type="BoxMesh" id="b_0p3_4p4_17"]
+size = Vector3(0.3, 4.4, 17)
+
+[sub_resource type="BoxShape3D" id="fb_0p3_4p4_17"]
+size = Vector3(0.3, 4.4, 17)
+
+[sub_resource type="BoxMesh" id="b_20_4p4_0p3"]
+size = Vector3(20, 4.4, 0.3)
+
+[sub_resource type="BoxShape3D" id="fb_20_4p4_0p3"]
+size = Vector3(20, 4.4, 0.3)
+
+[sub_resource type="CylinderMesh" id="c_0p55_0p75_8p4"]
+top_radius = 0.55
+bottom_radius = 0.75
+height = 8.4
+radial_segments = 32
+
+[sub_resource type="CylinderMesh" id="c_0p68_0p68_0p4"]
+top_radius = 0.68
+bottom_radius = 0.68
+height = 0.4
+radial_segments = 32
+
+[sub_resource type="CylinderMesh" id="c_0p8_0p8_2p6"]
+top_radius = 0.8
+bottom_radius = 0.8
+height = 2.6
+radial_segments = 32
+
+[sub_resource type="CylinderShape3D" id="fc_0p8_0p8_2p6"]
+radius = 0.8
+height = 2.6
+
+[sub_resource type="StandardMaterial3D" id="ventanal"]
+albedo_color = Color(0.62, 0.82, 0.9, 1)
+roughness = 0.9
+emission_enabled = true
+emission = Color(0.35, 0.5, 0.6, 1)
+emission_energy_multiplier = 0.4
+
+[sub_resource type="BoxMesh" id="b_0p12_1p5_2p6"]
+size = Vector3(0.12, 1.5, 2.6)
+
+[sub_resource type="StandardMaterial3D" id="volcan"]
+albedo_color = Color(0.42, 0.36, 0.5, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="c_5_42_30"]
+top_radius = 5
+bottom_radius = 42
+height = 30
+radial_segments = 32
+
+[sub_resource type="StandardMaterial3D" id="lava"]
+albedo_color = Color(1, 0.35, 0.08, 1)
+roughness = 0.9
+emission_enabled = true
+emission = Color(1, 0.3, 0.05, 1)
+emission_energy_multiplier = 1.2
+
+[sub_resource type="CylinderMesh" id="c_5p2_7p2_2p6"]
+top_radius = 5.2
+bottom_radius = 7.2
+height = 2.6
+radial_segments = 32
+
+[sub_resource type="StandardMaterial3D" id="humo"]
+albedo_color = Color(0.93, 0.9, 0.92, 1)
+roughness = 0.9
+emission_enabled = true
+emission = Color(0.5, 0.48, 0.5, 1)
+emission_energy_multiplier = 1.0
+
+[sub_resource type="SphereMesh" id="humo0"]
+radius = 4.5
+height = 6.75
+
+[sub_resource type="SphereMesh" id="humo1"]
+radius = 6.0
+height = 9.0
+
+[sub_resource type="SphereMesh" id="humo2"]
+radius = 7.5
+height = 11.25
+
+[sub_resource type="StandardMaterial3D" id="luna_mat"]
+albedo_color = Color(0.98, 0.95, 0.82, 1)
+roughness = 0.9
+emission_enabled = true
+emission = Color(0.6, 0.57, 0.45, 1)
+emission_energy_multiplier = 1.0
+
+[sub_resource type="SphereMesh" id="luna"]
+radius = 9.0
+height = 18.0
 
 [sub_resource type="BoxMesh" id="b_0p2_2p8_1p4"]
 size = Vector3(0.2, 2.8, 1.4)
@@ -571,9 +882,6 @@ height = 0.07
 
 [sub_resource type="BoxShape3D" id="f_hoja"]
 size = Vector3(0.08, 2.04, 0.95)
-
-[sub_resource type="BoxShape3D" id="f_cont"]
-size = Vector3(0.98, 0.96, 1.56)
 
 [sub_resource type="CapsuleShape3D" id="f_jug"]
 radius = 0.24
@@ -1315,15 +1623,55 @@ position = Vector3(-9.56, 1.55, 4.45)
 mesh = SubResource("b_0p06_0p74_0p64")
 material_override = SubResource("hierro")
 
-[node name="BardaA" type="MeshInstance3D" parent="Patio"]
-position = Vector3(-6.4, 1.2, -4.3)
-mesh = SubResource("b_6p4_2p4_0p2")
+[node name="BardaA1" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-8.6, 1.2, -4.3)
+mesh = SubResource("b_2_2p4_0p2")
 material_override = SubResource("verde")
 
-[node name="BardaB" type="MeshInstance3D" parent="Patio"]
-position = Vector3(-6.4, 1.2, 5.5)
-mesh = SubResource("b_6p4_2p4_0p2")
+[node name="BardaA2" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-4.2, 1.2, -4.3)
+mesh = SubResource("b_2_2p4_0p2")
+material_override = SubResource("verde")
+
+[node name="BardaB1" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-8.6, 1.2, 5.5)
+mesh = SubResource("b_2_2p4_0p2")
 material_override = SubResource("rosa")
+
+[node name="BardaB2" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-4.2, 1.2, 5.5)
+mesh = SubResource("b_2_2p4_0p2")
+material_override = SubResource("rosa")
+
+[node name="ArcoCallejonA" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-7.62, 1.375, -4.3)
+mesh = SubResource("b_0p26_2p75_0p34")
+material_override = SubResource("cal")
+
+[node name="ArcoCallejonB" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-5.18, 1.375, -4.3)
+mesh = SubResource("b_0p26_2p75_0p34")
+material_override = SubResource("cal")
+
+[node name="ArcoCallejonC" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-6.4, 2.85, -4.3)
+mesh = SubResource("b_2p9_0p24_0p36")
+material_override = SubResource("cal")
+
+[node name="ArcoFabricaA" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-7.62, 1.375, 5.5)
+mesh = SubResource("b_0p26_2p75_0p34")
+material_override = SubResource("cal")
+
+[node name="ArcoFabricaB" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-5.18, 1.375, 5.5)
+mesh = SubResource("b_0p26_2p75_0p34")
+material_override = SubResource("cal")
+
+[node name="ArcoFabricaC" type="MeshInstance3D" parent="Patio"]
+position = Vector3(-6.4, 2.85, 5.5)
+mesh = SubResource("b_2p9_0p24_0p36")
+material_override = SubResource("cal")
 
 [node name="FachadaA" type="MeshInstance3D" parent="Patio"]
 position = Vector3(-3.2, 1.4, -3.5)
@@ -1531,93 +1879,2006 @@ bus = &"ASMR"
 position = Vector3(0, 1, 0.5)
 unit_size = 3.0
 
-[node name="Contenedor" type="Node3D" parent="."]
-position = Vector3(-6.4, 0, 0.9)
-script = ExtResource("s_contenedor")
+[node name="Zonas" type="Node3D" parent="."]
 
-[node name="Fondo" type="MeshInstance3D" parent="Contenedor"]
-position = Vector3(0, 0.12, 0)
-mesh = SubResource("b_0p95_0p08_1p5")
-material_override = SubResource("contenedor")
+[node name="PisoCallejon" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-6.4, -0.1, -10.2)
+mesh = SubResource("b_6p4_0p2_12")
+material_override = SubResource("tierra")
 
-[node name="LadoA" type="MeshInstance3D" parent="Contenedor"]
-position = Vector3(-0.45, 0.5, 0)
-mesh = SubResource("b_0p06_0p84_1p5")
-material_override = SubResource("contenedor")
+[node name="CalA1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.9, 1.7, -14.725)
+mesh = SubResource("b_0p6_3p4_2p95")
+material_override = SubResource("lila")
 
-[node name="LadoB" type="MeshInstance3D" parent="Contenedor"]
-position = Vector3(0.45, 0.5, 0)
-mesh = SubResource("b_0p06_0p84_1p5")
-material_override = SubResource("contenedor")
+[node name="CalACornisa1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.57, 3.28, -14.725)
+mesh = SubResource("b_0p12_0p16_2p95")
+material_override = SubResource("cal")
 
-[node name="LadoC" type="MeshInstance3D" parent="Contenedor"]
-position = Vector3(0, 0.5, -0.72)
-mesh = SubResource("b_0p95_0p84_0p06")
-material_override = SubResource("contenedor")
+[node name="CalAVentana1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.58, 1.75, -15.225)
+mesh = SubResource("b_0p06_0p95_0p8")
+material_override = SubResource("azul")
 
-[node name="LadoD" type="MeshInstance3D" parent="Contenedor"]
-position = Vector3(0, 0.5, 0.72)
-mesh = SubResource("b_0p95_0p84_0p06")
-material_override = SubResource("contenedor")
+[node name="CalAVidrio1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.565, 1.75, -15.225)
+mesh = SubResource("b_0p06_0p78_0p62")
+material_override = SubResource("hierro")
 
-[node name="OrillaA" type="MeshInstance3D" parent="Contenedor"]
-position = Vector3(-0.46, 0.93, 0)
-mesh = SubResource("b_0p1_0p05_1p56")
-material_override = SubResource("contenedor_orilla")
-
-[node name="OrillaB" type="MeshInstance3D" parent="Contenedor"]
-position = Vector3(0.46, 0.93, 0)
-mesh = SubResource("b_0p1_0p05_1p56")
-material_override = SubResource("contenedor_orilla")
-
-[node name="OrillaC" type="MeshInstance3D" parent="Contenedor"]
-position = Vector3(0, 0.93, -0.74)
-mesh = SubResource("b_1_0p05_0p1")
-material_override = SubResource("contenedor_orilla")
-
-[node name="OrillaD" type="MeshInstance3D" parent="Contenedor"]
-position = Vector3(0, 0.93, 0.74)
-mesh = SubResource("b_1_0p05_0p1")
-material_override = SubResource("contenedor_orilla")
-
-[node name="Masa" type="MeshInstance3D" parent="Contenedor"]
-position = Vector3(0, 0.6, 0)
-mesh = SubResource("b_0p86_0p04_1p4")
-material_override = SubResource("tortillas_fondo")
-
-[node name="Poste" type="MeshInstance3D" parent="Contenedor"]
-position = Vector3(-0.42, 1.35, 0)
-mesh = SubResource("b_0p06_0p9_0p06")
+[node name="CalAPuerta1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.58, 1, -14.075)
+mesh = SubResource("b_0p06_2_0p85")
 material_override = SubResource("madera")
 
-[node name="Letrero" type="MeshInstance3D" parent="Contenedor"]
-position = Vector3(-0.4, 1.75, 0)
-mesh = SubResource("b_0p05_0p5_1p5")
+[node name="CalA2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.9, 2.05, -11.775)
+mesh = SubResource("b_0p6_4p1_2p95")
+material_override = SubResource("amarillo")
+
+[node name="CalACornisa2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.57, 3.98, -11.775)
+mesh = SubResource("b_0p12_0p16_2p95")
+material_override = SubResource("cal")
+
+[node name="CalAVentana2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.58, 1.75, -12.275)
+mesh = SubResource("b_0p06_0p95_0p8")
+material_override = SubResource("azul")
+
+[node name="CalAVidrio2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.565, 1.75, -12.275)
+mesh = SubResource("b_0p06_0p78_0p62")
+material_override = SubResource("hierro")
+
+[node name="CalAPuerta2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.58, 1, -11.125)
+mesh = SubResource("b_0p06_2_0p85")
+material_override = SubResource("madera")
+
+[node name="CalA3" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.9, 1.5, -8.825)
+mesh = SubResource("b_0p6_3_2p95")
+material_override = SubResource("turquesa")
+
+[node name="CalACornisa3" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.57, 2.88, -8.825)
+mesh = SubResource("b_0p12_0p16_2p95")
+material_override = SubResource("cal")
+
+[node name="CalAVentana3" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.58, 1.75, -9.325)
+mesh = SubResource("b_0p06_0p95_0p8")
+material_override = SubResource("azul")
+
+[node name="CalAVidrio3" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.565, 1.75, -9.325)
+mesh = SubResource("b_0p06_0p78_0p62")
+material_override = SubResource("hierro")
+
+[node name="CalAPuerta3" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.58, 1, -8.175)
+mesh = SubResource("b_0p06_2_0p85")
+material_override = SubResource("madera")
+
+[node name="CalA4" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.9, 1.7, -5.875)
+mesh = SubResource("b_0p6_3p4_2p95")
+material_override = SubResource("durazno")
+
+[node name="CalACornisa4" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.57, 3.28, -5.875)
+mesh = SubResource("b_0p12_0p16_2p95")
+material_override = SubResource("cal")
+
+[node name="CalAVentana4" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.58, 1.75, -6.375)
+mesh = SubResource("b_0p06_0p95_0p8")
+material_override = SubResource("azul")
+
+[node name="CalAVidrio4" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.565, 1.75, -6.375)
+mesh = SubResource("b_0p06_0p78_0p62")
+material_override = SubResource("hierro")
+
+[node name="CalAPuerta4" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.58, 1, -5.225)
+mesh = SubResource("b_0p06_2_0p85")
+material_override = SubResource("madera")
+
+[node name="CalB1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-2.9, 1.9, -14.725)
+mesh = SubResource("b_0p6_3p8_2p95")
+material_override = SubResource("durazno")
+
+[node name="CalBCornisa1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.23, 3.68, -14.725)
+mesh = SubResource("b_0p12_0p16_2p95")
+material_override = SubResource("cal")
+
+[node name="CalBVentana1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.22, 1.75, -15.225)
+mesh = SubResource("b_0p06_0p95_0p8")
+material_override = SubResource("azul")
+
+[node name="CalBVidrio1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.235, 1.75, -15.225)
+mesh = SubResource("b_0p06_0p78_0p62")
+material_override = SubResource("hierro")
+
+[node name="CalBPuerta1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.22, 1, -14.075)
+mesh = SubResource("b_0p06_2_0p85")
+material_override = SubResource("madera")
+
+[node name="CalB2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-2.9, 1.55, -11.775)
+mesh = SubResource("b_0p6_3p1_2p95")
+material_override = SubResource("verde")
+
+[node name="CalBCornisa2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.23, 2.98, -11.775)
+mesh = SubResource("b_0p12_0p16_2p95")
+material_override = SubResource("cal")
+
+[node name="CalBVentana2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.22, 1.75, -12.275)
+mesh = SubResource("b_0p06_0p95_0p8")
+material_override = SubResource("azul")
+
+[node name="CalBVidrio2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.235, 1.75, -12.275)
+mesh = SubResource("b_0p06_0p78_0p62")
+material_override = SubResource("hierro")
+
+[node name="CalBPuerta2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.22, 1, -11.125)
+mesh = SubResource("b_0p06_2_0p85")
+material_override = SubResource("madera")
+
+[node name="CalB3" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-2.9, 2.15, -8.825)
+mesh = SubResource("b_0p6_4p3_2p95")
+material_override = SubResource("rosa")
+
+[node name="CalBCornisa3" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.23, 4.18, -8.825)
+mesh = SubResource("b_0p12_0p16_2p95")
+material_override = SubResource("cal")
+
+[node name="CalBVentana3" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.22, 1.75, -9.325)
+mesh = SubResource("b_0p06_0p95_0p8")
+material_override = SubResource("azul")
+
+[node name="CalBVidrio3" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.235, 1.75, -9.325)
+mesh = SubResource("b_0p06_0p78_0p62")
+material_override = SubResource("hierro")
+
+[node name="CalBPuerta3" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.22, 1, -8.175)
+mesh = SubResource("b_0p06_2_0p85")
+material_override = SubResource("madera")
+
+[node name="CalB4" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-2.9, 1.9, -5.875)
+mesh = SubResource("b_0p6_3p8_2p95")
+material_override = SubResource("amarillo")
+
+[node name="CalBCornisa4" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.23, 3.68, -5.875)
+mesh = SubResource("b_0p12_0p16_2p95")
+material_override = SubResource("cal")
+
+[node name="CalBVentana4" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.22, 1.75, -6.375)
+mesh = SubResource("b_0p06_0p95_0p8")
+material_override = SubResource("azul")
+
+[node name="CalBVidrio4" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.235, 1.75, -6.375)
+mesh = SubResource("b_0p06_0p78_0p62")
+material_override = SubResource("hierro")
+
+[node name="CalBPuerta4" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.22, 1, -5.225)
+mesh = SubResource("b_0p06_2_0p85")
+material_override = SubResource("madera")
+
+[node name="TiraCal0_1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.28, 2.97, -7)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.48, 0.24, 0.66, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal0_2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-8.84, 2.916, -7)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.95, 0.42, 0.13, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal0_3" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-8.39, 2.871, -7)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.18, 0.55, 0.85, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal0_4" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-7.95, 2.835, -7)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.91, 0.17, 0.45, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal0_5" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-7.51, 2.808, -7)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.98, 0.7, 0.12, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal0_6" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-7.06, 2.79, -7)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.1, 0.62, 0.58, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal0_7" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-6.62, 2.781, -7)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.48, 0.24, 0.66, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal0_8" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-6.18, 2.781, -7)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.95, 0.42, 0.13, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal0_9" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-5.74, 2.79, -7)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.18, 0.55, 0.85, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal0_10" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-5.29, 2.808, -7)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.91, 0.17, 0.45, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal0_11" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-4.85, 2.835, -7)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.98, 0.7, 0.12, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal0_12" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-4.41, 2.871, -7)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.1, 0.62, 0.58, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal0_13" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.96, 2.916, -7)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.48, 0.24, 0.66, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal0_14" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.52, 2.97, -7)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.95, 0.42, 0.13, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal1_1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.28, 2.97, -10)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.91, 0.17, 0.45, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal1_2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-8.84, 2.916, -10)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.98, 0.7, 0.12, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal1_3" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-8.39, 2.871, -10)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.1, 0.62, 0.58, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal1_4" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-7.95, 2.835, -10)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.48, 0.24, 0.66, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal1_5" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-7.51, 2.808, -10)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.95, 0.42, 0.13, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal1_6" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-7.06, 2.79, -10)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.18, 0.55, 0.85, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal1_7" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-6.62, 2.781, -10)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.91, 0.17, 0.45, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal1_8" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-6.18, 2.781, -10)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.98, 0.7, 0.12, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal1_9" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-5.74, 2.79, -10)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.1, 0.62, 0.58, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal1_10" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-5.29, 2.808, -10)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.48, 0.24, 0.66, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal1_11" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-4.85, 2.835, -10)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.95, 0.42, 0.13, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal1_12" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-4.41, 2.871, -10)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.18, 0.55, 0.85, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal1_13" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.96, 2.916, -10)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.91, 0.17, 0.45, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal1_14" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.52, 2.97, -10)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.98, 0.7, 0.12, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal2_1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.28, 2.97, -13)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.48, 0.24, 0.66, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal2_2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-8.84, 2.916, -13)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.95, 0.42, 0.13, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal2_3" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-8.39, 2.871, -13)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.18, 0.55, 0.85, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal2_4" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-7.95, 2.835, -13)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.91, 0.17, 0.45, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal2_5" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-7.51, 2.808, -13)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.98, 0.7, 0.12, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal2_6" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-7.06, 2.79, -13)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.1, 0.62, 0.58, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal2_7" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-6.62, 2.781, -13)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.48, 0.24, 0.66, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal2_8" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-6.18, 2.781, -13)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.95, 0.42, 0.13, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal2_9" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-5.74, 2.79, -13)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.18, 0.55, 0.85, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal2_10" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-5.29, 2.808, -13)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.91, 0.17, 0.45, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal2_11" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-4.85, 2.835, -13)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.98, 0.7, 0.12, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal2_12" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-4.41, 2.871, -13)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.1, 0.62, 0.58, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal2_13" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.96, 2.916, -13)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.48, 0.24, 0.66, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraCal2_14" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.52, 2.97, -13)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.95, 0.42, 0.13, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="BardaMercado1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-11, 1.3, -16.3)
+mesh = SubResource("b_6p8_2p6_0p2")
+material_override = SubResource("turquesa")
+
+[node name="BardaMercado2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-1.8, 1.3, -16.3)
+mesh = SubResource("b_6p8_2p6_0p2")
+material_override = SubResource("turquesa")
+
+[node name="ArcoMercadoA" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-7.62, 1.375, -16.3)
+mesh = SubResource("b_0p26_2p75_0p34")
+material_override = SubResource("cal")
+
+[node name="ArcoMercadoB" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-5.18, 1.375, -16.3)
+mesh = SubResource("b_0p26_2p75_0p34")
+material_override = SubResource("cal")
+
+[node name="ArcoMercadoC" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-6.4, 2.85, -16.3)
+mesh = SubResource("b_2p9_0p24_0p36")
+material_override = SubResource("cal")
+
+[node name="PisoMercado" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-6.4, -0.1, -24.05)
+mesh = SubResource("b_16_0p2_15p7")
+material_override = SubResource("loseta")
+
+[node name="MerA1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-14.7, 2.1, -30.35)
+mesh = SubResource("b_0p6_4p2_3p1")
+material_override = SubResource("rosa")
+
+[node name="MerACornisa1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-14.37, 4.08, -30.35)
+mesh = SubResource("b_0p12_0p16_3p1")
+material_override = SubResource("cal")
+
+[node name="MerAVentana1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-14.38, 1.75, -30.85)
+mesh = SubResource("b_0p06_0p95_0p8")
+material_override = SubResource("azul")
+
+[node name="MerAVidrio1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-14.365, 1.75, -30.85)
+mesh = SubResource("b_0p06_0p78_0p62")
+material_override = SubResource("hierro")
+
+[node name="MerAPuerta1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-14.38, 1, -29.7)
+mesh = SubResource("b_0p06_2_0p85")
+material_override = SubResource("madera")
+
+[node name="MerA2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-14.7, 1.75, -27.25)
+mesh = SubResource("b_0p6_3p5_3p1")
+material_override = SubResource("turquesa")
+
+[node name="MerACornisa2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-14.37, 3.38, -27.25)
+mesh = SubResource("b_0p12_0p16_3p1")
+material_override = SubResource("cal")
+
+[node name="MerAVentana2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-14.38, 1.75, -27.75)
+mesh = SubResource("b_0p06_0p95_0p8")
+material_override = SubResource("azul")
+
+[node name="MerAVidrio2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-14.365, 1.75, -27.75)
+mesh = SubResource("b_0p06_0p78_0p62")
+material_override = SubResource("hierro")
+
+[node name="MerAPuerta2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-14.38, 1, -26.6)
+mesh = SubResource("b_0p06_2_0p85")
+material_override = SubResource("madera")
+
+[node name="MerA3" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-14.7, 1.95, -24.15)
+mesh = SubResource("b_0p6_3p9_3p1")
+material_override = SubResource("amarillo")
+
+[node name="MerACornisa3" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-14.37, 3.78, -24.15)
+mesh = SubResource("b_0p12_0p16_3p1")
+material_override = SubResource("cal")
+
+[node name="MerAVentana3" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-14.38, 1.75, -24.65)
+mesh = SubResource("b_0p06_0p95_0p8")
+material_override = SubResource("azul")
+
+[node name="MerAVidrio3" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-14.365, 1.75, -24.65)
+mesh = SubResource("b_0p06_0p78_0p62")
+material_override = SubResource("hierro")
+
+[node name="MerAPuerta3" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-14.38, 1, -23.5)
+mesh = SubResource("b_0p06_2_0p85")
+material_override = SubResource("madera")
+
+[node name="MerA4" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-14.7, 2.1, -21.05)
+mesh = SubResource("b_0p6_4p2_3p1")
+material_override = SubResource("rosa")
+
+[node name="MerACornisa4" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-14.37, 4.08, -21.05)
+mesh = SubResource("b_0p12_0p16_3p1")
+material_override = SubResource("cal")
+
+[node name="MerAVentana4" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-14.38, 1.75, -21.55)
+mesh = SubResource("b_0p06_0p95_0p8")
+material_override = SubResource("azul")
+
+[node name="MerAVidrio4" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-14.365, 1.75, -21.55)
+mesh = SubResource("b_0p06_0p78_0p62")
+material_override = SubResource("hierro")
+
+[node name="MerAPuerta4" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-14.38, 1, -20.4)
+mesh = SubResource("b_0p06_2_0p85")
+material_override = SubResource("madera")
+
+[node name="MerA5" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-14.7, 1.75, -17.95)
+mesh = SubResource("b_0p6_3p5_3p1")
+material_override = SubResource("turquesa")
+
+[node name="MerACornisa5" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-14.37, 3.38, -17.95)
+mesh = SubResource("b_0p12_0p16_3p1")
+material_override = SubResource("cal")
+
+[node name="MerAVentana5" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-14.38, 1.75, -18.45)
+mesh = SubResource("b_0p06_0p95_0p8")
+material_override = SubResource("azul")
+
+[node name="MerAVidrio5" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-14.365, 1.75, -18.45)
+mesh = SubResource("b_0p06_0p78_0p62")
+material_override = SubResource("hierro")
+
+[node name="MerAPuerta5" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-14.38, 1, -17.3)
+mesh = SubResource("b_0p06_2_0p85")
+material_override = SubResource("madera")
+
+[node name="MerB1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(1.9, 1.8, -30.35)
+mesh = SubResource("b_0p6_3p6_3p1")
+material_override = SubResource("verde")
+
+[node name="MerBCornisa1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(1.57, 3.48, -30.35)
+mesh = SubResource("b_0p12_0p16_3p1")
+material_override = SubResource("cal")
+
+[node name="MerBVentana1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(1.58, 1.75, -30.85)
+mesh = SubResource("b_0p06_0p95_0p8")
+material_override = SubResource("azul")
+
+[node name="MerBVidrio1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(1.565, 1.75, -30.85)
+mesh = SubResource("b_0p06_0p78_0p62")
+material_override = SubResource("hierro")
+
+[node name="MerBPuerta1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(1.58, 1, -29.7)
+mesh = SubResource("b_0p06_2_0p85")
+material_override = SubResource("madera")
+
+[node name="MerB2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(1.9, 2.2, -27.25)
+mesh = SubResource("b_0p6_4p4_3p1")
+material_override = SubResource("durazno")
+
+[node name="MerBCornisa2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(1.57, 4.28, -27.25)
+mesh = SubResource("b_0p12_0p16_3p1")
+material_override = SubResource("cal")
+
+[node name="MerBVentana2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(1.58, 1.75, -27.75)
+mesh = SubResource("b_0p06_0p95_0p8")
+material_override = SubResource("azul")
+
+[node name="MerBVidrio2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(1.565, 1.75, -27.75)
+mesh = SubResource("b_0p06_0p78_0p62")
+material_override = SubResource("hierro")
+
+[node name="MerBPuerta2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(1.58, 1, -26.6)
+mesh = SubResource("b_0p06_2_0p85")
+material_override = SubResource("madera")
+
+[node name="MerB3" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(1.9, 1.65, -24.15)
+mesh = SubResource("b_0p6_3p3_3p1")
+material_override = SubResource("lila")
+
+[node name="MerBCornisa3" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(1.57, 3.18, -24.15)
+mesh = SubResource("b_0p12_0p16_3p1")
+material_override = SubResource("cal")
+
+[node name="MerBVentana3" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(1.58, 1.75, -24.65)
+mesh = SubResource("b_0p06_0p95_0p8")
+material_override = SubResource("azul")
+
+[node name="MerBVidrio3" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(1.565, 1.75, -24.65)
+mesh = SubResource("b_0p06_0p78_0p62")
+material_override = SubResource("hierro")
+
+[node name="MerBPuerta3" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(1.58, 1, -23.5)
+mesh = SubResource("b_0p06_2_0p85")
+material_override = SubResource("madera")
+
+[node name="MerB4" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(1.9, 1.8, -21.05)
+mesh = SubResource("b_0p6_3p6_3p1")
+material_override = SubResource("verde")
+
+[node name="MerBCornisa4" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(1.57, 3.48, -21.05)
+mesh = SubResource("b_0p12_0p16_3p1")
+material_override = SubResource("cal")
+
+[node name="MerBVentana4" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(1.58, 1.75, -21.55)
+mesh = SubResource("b_0p06_0p95_0p8")
+material_override = SubResource("azul")
+
+[node name="MerBVidrio4" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(1.565, 1.75, -21.55)
+mesh = SubResource("b_0p06_0p78_0p62")
+material_override = SubResource("hierro")
+
+[node name="MerBPuerta4" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(1.58, 1, -20.4)
+mesh = SubResource("b_0p06_2_0p85")
+material_override = SubResource("madera")
+
+[node name="MerB5" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(1.9, 2.2, -17.95)
+mesh = SubResource("b_0p6_4p4_3p1")
+material_override = SubResource("durazno")
+
+[node name="MerBCornisa5" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(1.57, 4.28, -17.95)
+mesh = SubResource("b_0p12_0p16_3p1")
+material_override = SubResource("cal")
+
+[node name="MerBVentana5" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(1.58, 1.75, -18.45)
+mesh = SubResource("b_0p06_0p95_0p8")
+material_override = SubResource("azul")
+
+[node name="MerBVidrio5" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(1.565, 1.75, -18.45)
+mesh = SubResource("b_0p06_0p78_0p62")
+material_override = SubResource("hierro")
+
+[node name="MerBPuerta5" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(1.58, 1, -17.3)
+mesh = SubResource("b_0p06_2_0p85")
+material_override = SubResource("madera")
+
+[node name="MercadoFondo" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-6.4, 1.9, -32.05)
+mesh = SubResource("b_16_3p8_0p3")
+material_override = SubResource("durazno")
+
+[node name="MercadoCornisa" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-6.4, 3.7, -31.86)
+mesh = SubResource("b_16_0p2_0p14")
+material_override = SubResource("cal")
+
+[node name="TiraMer0_1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-13.55, 3.486, -19)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.48, 0.24, 0.66, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer0_2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-13.06, 3.458, -19)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.95, 0.42, 0.13, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer0_3" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-12.57, 3.433, -19)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.18, 0.55, 0.85, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer0_4" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-12.07, 3.409, -19)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.91, 0.17, 0.45, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer0_5" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-11.58, 3.388, -19)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.98, 0.7, 0.12, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer0_6" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-11.09, 3.368, -19)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.1, 0.62, 0.58, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer0_7" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-10.59, 3.351, -19)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.48, 0.24, 0.66, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer0_8" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-10.1, 3.335, -19)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.95, 0.42, 0.13, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer0_9" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.61, 3.321, -19)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.18, 0.55, 0.85, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer0_10" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.11, 3.31, -19)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.91, 0.17, 0.45, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer0_11" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-8.62, 3.3, -19)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.98, 0.7, 0.12, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer0_12" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-8.13, 3.292, -19)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.1, 0.62, 0.58, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer0_13" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-7.63, 3.286, -19)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.48, 0.24, 0.66, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer0_14" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-7.14, 3.282, -19)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.95, 0.42, 0.13, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer0_15" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-6.65, 3.28, -19)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.18, 0.55, 0.85, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer0_16" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-6.15, 3.28, -19)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.91, 0.17, 0.45, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer0_17" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-5.66, 3.282, -19)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.98, 0.7, 0.12, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer0_18" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-5.17, 3.286, -19)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.1, 0.62, 0.58, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer0_19" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-4.67, 3.292, -19)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.48, 0.24, 0.66, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer0_20" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-4.18, 3.3, -19)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.95, 0.42, 0.13, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer0_21" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.69, 3.31, -19)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.18, 0.55, 0.85, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer0_22" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.19, 3.321, -19)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.91, 0.17, 0.45, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer0_23" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-2.7, 3.335, -19)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.98, 0.7, 0.12, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer0_24" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-2.21, 3.351, -19)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.1, 0.62, 0.58, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer0_25" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-1.71, 3.368, -19)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.48, 0.24, 0.66, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer0_26" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-1.22, 3.388, -19)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.95, 0.42, 0.13, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer0_27" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-0.73, 3.409, -19)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.18, 0.55, 0.85, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer0_28" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-0.23, 3.433, -19)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.91, 0.17, 0.45, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer0_29" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(0.26, 3.458, -19)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.98, 0.7, 0.12, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer0_30" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(0.75, 3.486, -19)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.1, 0.62, 0.58, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer1_1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-13.55, 3.486, -23)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.48, 0.24, 0.66, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer1_2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-13.06, 3.458, -23)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.95, 0.42, 0.13, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer1_3" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-12.57, 3.433, -23)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.18, 0.55, 0.85, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer1_4" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-12.07, 3.409, -23)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.91, 0.17, 0.45, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer1_5" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-11.58, 3.388, -23)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.98, 0.7, 0.12, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer1_6" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-11.09, 3.368, -23)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.1, 0.62, 0.58, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer1_7" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-10.59, 3.351, -23)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.48, 0.24, 0.66, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer1_8" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-10.1, 3.335, -23)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.95, 0.42, 0.13, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer1_9" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.61, 3.321, -23)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.18, 0.55, 0.85, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer1_10" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.11, 3.31, -23)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.91, 0.17, 0.45, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer1_11" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-8.62, 3.3, -23)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.98, 0.7, 0.12, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer1_12" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-8.13, 3.292, -23)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.1, 0.62, 0.58, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer1_13" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-7.63, 3.286, -23)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.48, 0.24, 0.66, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer1_14" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-7.14, 3.282, -23)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.95, 0.42, 0.13, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer1_15" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-6.65, 3.28, -23)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.18, 0.55, 0.85, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer1_16" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-6.15, 3.28, -23)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.91, 0.17, 0.45, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer1_17" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-5.66, 3.282, -23)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.98, 0.7, 0.12, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer1_18" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-5.17, 3.286, -23)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.1, 0.62, 0.58, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer1_19" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-4.67, 3.292, -23)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.48, 0.24, 0.66, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer1_20" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-4.18, 3.3, -23)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.95, 0.42, 0.13, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer1_21" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.69, 3.31, -23)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.18, 0.55, 0.85, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer1_22" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.19, 3.321, -23)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.91, 0.17, 0.45, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer1_23" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-2.7, 3.335, -23)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.98, 0.7, 0.12, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer1_24" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-2.21, 3.351, -23)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.1, 0.62, 0.58, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer1_25" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-1.71, 3.368, -23)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.48, 0.24, 0.66, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer1_26" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-1.22, 3.388, -23)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.95, 0.42, 0.13, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer1_27" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-0.73, 3.409, -23)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.18, 0.55, 0.85, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer1_28" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-0.23, 3.433, -23)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.91, 0.17, 0.45, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer1_29" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(0.26, 3.458, -23)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.98, 0.7, 0.12, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer1_30" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(0.75, 3.486, -23)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.1, 0.62, 0.58, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer2_1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-13.55, 3.486, -27)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.48, 0.24, 0.66, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer2_2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-13.06, 3.458, -27)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.95, 0.42, 0.13, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer2_3" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-12.57, 3.433, -27)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.18, 0.55, 0.85, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer2_4" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-12.07, 3.409, -27)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.91, 0.17, 0.45, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer2_5" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-11.58, 3.388, -27)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.98, 0.7, 0.12, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer2_6" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-11.09, 3.368, -27)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.1, 0.62, 0.58, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer2_7" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-10.59, 3.351, -27)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.48, 0.24, 0.66, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer2_8" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-10.1, 3.335, -27)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.95, 0.42, 0.13, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer2_9" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.61, 3.321, -27)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.18, 0.55, 0.85, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer2_10" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.11, 3.31, -27)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.91, 0.17, 0.45, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer2_11" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-8.62, 3.3, -27)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.98, 0.7, 0.12, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer2_12" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-8.13, 3.292, -27)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.1, 0.62, 0.58, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer2_13" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-7.63, 3.286, -27)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.48, 0.24, 0.66, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer2_14" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-7.14, 3.282, -27)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.95, 0.42, 0.13, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer2_15" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-6.65, 3.28, -27)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.18, 0.55, 0.85, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer2_16" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-6.15, 3.28, -27)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.91, 0.17, 0.45, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer2_17" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-5.66, 3.282, -27)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.98, 0.7, 0.12, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer2_18" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-5.17, 3.286, -27)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.1, 0.62, 0.58, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer2_19" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-4.67, 3.292, -27)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.48, 0.24, 0.66, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer2_20" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-4.18, 3.3, -27)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.95, 0.42, 0.13, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer2_21" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.69, 3.31, -27)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.18, 0.55, 0.85, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer2_22" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.19, 3.321, -27)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.91, 0.17, 0.45, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer2_23" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-2.7, 3.335, -27)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.98, 0.7, 0.12, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer2_24" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-2.21, 3.351, -27)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.1, 0.62, 0.58, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer2_25" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-1.71, 3.368, -27)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.48, 0.24, 0.66, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer2_26" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-1.22, 3.388, -27)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.95, 0.42, 0.13, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer2_27" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-0.73, 3.409, -27)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.18, 0.55, 0.85, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer2_28" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-0.23, 3.433, -27)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.91, 0.17, 0.45, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer2_29" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(0.26, 3.458, -27)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.98, 0.7, 0.12, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="TiraMer2_30" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(0.75, 3.486, -27)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.1, 0.62, 0.58, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="Puesto00" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-8.7, 0.45, -31.15)
+mesh = SubResource("b_1p7_0p9_0p8")
 material_override = SubResource("madera_clara")
 
-[node name="Texto" type="Label3D" parent="Contenedor"]
-position = Vector3(-0.36, 1.75, 0)
-rotation = Vector3(0, 1.5708, 0)
-text = "TORTILLAS\nse compran"
-font_size = 64
-pixel_size = 0.003
-modulate = Color(1, 0.96, 0.86, 1)
-outline_modulate = Color(0.3, 0.14, 0.07, 1)
-outline_size = 16
+[node name="Lona000" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.5, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona1")
 
-[node name="Boca" type="Marker3D" parent="Contenedor"]
-position = Vector3(0, 0.62, 0)
+[node name="Lona001" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.18, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona2")
 
-[node name="Cuerpo" type="StaticBody3D" parent="Contenedor"]
+[node name="Lona002" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-8.86, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona1")
 
-[node name="Forma" type="CollisionShape3D" parent="Contenedor/Cuerpo"]
-position = Vector3(0, 0.48, 0)
-shape = SubResource("f_cont")
+[node name="Lona003" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-8.54, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona2")
 
-[node name="Sonido" type="AudioStreamPlayer3D" parent="Contenedor"]
-stream = ExtResource("a_moneda")
-bus = &"ASMR"
-unit_size = 4.0
+[node name="Lona004" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-8.22, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona1")
+
+[node name="Lona005" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-7.9, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona2")
+
+[node name="Fruta000" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-9.2, 1, -31.05)
+mesh = SubResource("fruta")
+material_override = SubResource("verdura")
+
+[node name="Fruta001" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-8.9, 1.05, -31.05)
+mesh = SubResource("fruta")
+material_override = SubResource("fruta1")
+
+[node name="Fruta002" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-8.58, 1, -31.05)
+mesh = SubResource("fruta")
+material_override = SubResource("fruta2")
+
+[node name="Fruta003" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-8.25, 1.04, -31.05)
+mesh = SubResource("fruta")
+material_override = SubResource("verdura")
+
+[node name="Puesto01" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-10.9, 0.45, -31.15)
+mesh = SubResource("b_1p7_0p9_0p8")
+material_override = SubResource("madera_clara")
+
+[node name="Lona010" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-11.7, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona1")
+
+[node name="Lona011" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-11.38, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona2")
+
+[node name="Lona012" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-11.06, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona1")
+
+[node name="Lona013" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-10.74, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona2")
+
+[node name="Lona014" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-10.42, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona1")
+
+[node name="Lona015" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-10.1, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona2")
+
+[node name="Fruta010" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-11.4, 1, -31.05)
+mesh = SubResource("fruta")
+material_override = SubResource("fruta1")
+
+[node name="Fruta011" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-11.1, 1.05, -31.05)
+mesh = SubResource("fruta")
+material_override = SubResource("fruta2")
+
+[node name="Fruta012" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-10.78, 1, -31.05)
+mesh = SubResource("fruta")
+material_override = SubResource("verdura")
+
+[node name="Fruta013" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-10.45, 1.04, -31.05)
+mesh = SubResource("fruta")
+material_override = SubResource("fruta1")
+
+[node name="Puesto02" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-13.1, 0.45, -31.15)
+mesh = SubResource("b_1p7_0p9_0p8")
+material_override = SubResource("madera_clara")
+
+[node name="Lona020" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-13.9, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona1")
+
+[node name="Lona021" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-13.58, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona2")
+
+[node name="Lona022" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-13.26, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona1")
+
+[node name="Lona023" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-12.94, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona2")
+
+[node name="Lona024" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-12.62, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona1")
+
+[node name="Lona025" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-12.3, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona2")
+
+[node name="Fruta020" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-13.6, 1, -31.05)
+mesh = SubResource("fruta")
+material_override = SubResource("fruta2")
+
+[node name="Fruta021" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-13.3, 1.05, -31.05)
+mesh = SubResource("fruta")
+material_override = SubResource("verdura")
+
+[node name="Fruta022" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-12.98, 1, -31.05)
+mesh = SubResource("fruta")
+material_override = SubResource("fruta1")
+
+[node name="Fruta023" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-12.65, 1.04, -31.05)
+mesh = SubResource("fruta")
+material_override = SubResource("fruta2")
+
+[node name="Puesto10" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-4.1, 0.45, -31.15)
+mesh = SubResource("b_1p7_0p9_0p8")
+material_override = SubResource("madera_clara")
+
+[node name="Lona100" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-4.9, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona1")
+
+[node name="Lona101" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-4.58, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona2")
+
+[node name="Lona102" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-4.26, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona1")
+
+[node name="Lona103" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.94, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona2")
+
+[node name="Lona104" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.62, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona1")
+
+[node name="Lona105" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.3, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona2")
+
+[node name="Fruta100" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-4.6, 1, -31.05)
+mesh = SubResource("fruta")
+material_override = SubResource("verdura")
+
+[node name="Fruta101" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-4.3, 1.05, -31.05)
+mesh = SubResource("fruta")
+material_override = SubResource("fruta1")
+
+[node name="Fruta102" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.98, 1, -31.05)
+mesh = SubResource("fruta")
+material_override = SubResource("fruta2")
+
+[node name="Fruta103" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-3.65, 1.04, -31.05)
+mesh = SubResource("fruta")
+material_override = SubResource("verdura")
+
+[node name="Puesto11" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-1.9, 0.45, -31.15)
+mesh = SubResource("b_1p7_0p9_0p8")
+material_override = SubResource("madera_clara")
+
+[node name="Lona110" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-2.7, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona1")
+
+[node name="Lona111" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-2.38, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona2")
+
+[node name="Lona112" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-2.06, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona1")
+
+[node name="Lona113" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-1.74, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona2")
+
+[node name="Lona114" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-1.42, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona1")
+
+[node name="Lona115" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-1.1, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona2")
+
+[node name="Fruta110" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-2.4, 1, -31.05)
+mesh = SubResource("fruta")
+material_override = SubResource("fruta1")
+
+[node name="Fruta111" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-2.1, 1.05, -31.05)
+mesh = SubResource("fruta")
+material_override = SubResource("fruta2")
+
+[node name="Fruta112" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-1.78, 1, -31.05)
+mesh = SubResource("fruta")
+material_override = SubResource("verdura")
+
+[node name="Fruta113" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-1.45, 1.04, -31.05)
+mesh = SubResource("fruta")
+material_override = SubResource("fruta1")
+
+[node name="Puesto12" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(0.3, 0.45, -31.15)
+mesh = SubResource("b_1p7_0p9_0p8")
+material_override = SubResource("madera_clara")
+
+[node name="Lona120" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-0.5, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona1")
+
+[node name="Lona121" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-0.18, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona2")
+
+[node name="Lona122" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(0.14, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona1")
+
+[node name="Lona123" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(0.46, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona2")
+
+[node name="Lona124" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(0.78, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona1")
+
+[node name="Lona125" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(1.1, 2.05, -31.03)
+rotation = Vector3(0.28, 0, 0)
+mesh = SubResource("lona_tira")
+material_override = SubResource("lona2")
+
+[node name="Fruta120" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-0.2, 1, -31.05)
+mesh = SubResource("fruta")
+material_override = SubResource("fruta2")
+
+[node name="Fruta121" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(0.1, 1.05, -31.05)
+mesh = SubResource("fruta")
+material_override = SubResource("verdura")
+
+[node name="Fruta122" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(0.42, 1, -31.05)
+mesh = SubResource("fruta")
+material_override = SubResource("fruta1")
+
+[node name="Fruta123" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(0.75, 1.04, -31.05)
+mesh = SubResource("fruta")
+material_override = SubResource("fruta2")
+
+[node name="PisoFabrica" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-6.4, -0.1, 14)
+mesh = SubResource("b_20_0p2_17p2")
+material_override = SubResource("cemento")
+
+[node name="FabricaFrente1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-12, 1.7, 5.58)
+mesh = SubResource("b_8p8_3p4_0p2")
+material_override = SubResource("ladrillo")
+
+[node name="FabricaFrente2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-0.8, 1.7, 5.58)
+mesh = SubResource("b_8p8_3p4_0p2")
+material_override = SubResource("ladrillo")
+
+[node name="FabricaA" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-16.55, 2.2, 14.1)
+mesh = SubResource("b_0p3_4p4_17")
+material_override = SubResource("ladrillo")
+
+[node name="FabricaB" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(3.75, 2.2, 14.1)
+mesh = SubResource("b_0p3_4p4_17")
+material_override = SubResource("ladrillo")
+
+[node name="FabricaC" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-6.4, 2.2, 22.75)
+mesh = SubResource("b_20_4p4_0p3")
+material_override = SubResource("ladrillo")
+
+[node name="Chimenea0" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-13.9, 4.2, 23.8)
+mesh = SubResource("c_0p55_0p75_8p4")
+material_override = SubResource("ladrillo")
+
+[node name="Anillo0" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-13.9, 7.7, 23.8)
+mesh = SubResource("c_0p68_0p68_0p4")
+material_override = SubResource("cal")
+
+[node name="Tanque0" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-13.9, 1.3, 21.65)
+mesh = SubResource("c_0p8_0p8_2p6")
+material_override = SubResource("acero")
+
+[node name="Chimenea1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-10.9, 4.2, 23.8)
+mesh = SubResource("c_0p55_0p75_8p4")
+material_override = SubResource("ladrillo")
+
+[node name="Anillo1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-10.9, 7.7, 23.8)
+mesh = SubResource("c_0p68_0p68_0p4")
+material_override = SubResource("cal")
+
+[node name="Tanque1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-10.9, 1.3, 21.65)
+mesh = SubResource("c_0p8_0p8_2p6")
+material_override = SubResource("acero")
+
+[node name="Chimenea2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-1.9, 4.2, 23.8)
+mesh = SubResource("c_0p55_0p75_8p4")
+material_override = SubResource("ladrillo")
+
+[node name="Anillo2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-1.9, 7.7, 23.8)
+mesh = SubResource("c_0p68_0p68_0p4")
+material_override = SubResource("cal")
+
+[node name="Tanque2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-1.9, 1.3, 21.65)
+mesh = SubResource("c_0p8_0p8_2p6")
+material_override = SubResource("acero")
+
+[node name="Chimenea3" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(1.1, 4.2, 23.8)
+mesh = SubResource("c_0p55_0p75_8p4")
+material_override = SubResource("ladrillo")
+
+[node name="Anillo3" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(1.1, 7.7, 23.8)
+mesh = SubResource("c_0p68_0p68_0p4")
+material_override = SubResource("cal")
+
+[node name="Tanque3" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(1.1, 1.3, 21.65)
+mesh = SubResource("c_0p8_0p8_2p6")
+material_override = SubResource("acero")
+
+[node name="Ventanal00" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-16.36, 2.7, 7.8)
+mesh = SubResource("b_0p12_1p5_2p6")
+material_override = SubResource("ventanal")
+
+[node name="Ventanal01" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-16.36, 2.7, 11.9)
+mesh = SubResource("b_0p12_1p5_2p6")
+material_override = SubResource("ventanal")
+
+[node name="Ventanal02" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-16.36, 2.7, 16)
+mesh = SubResource("b_0p12_1p5_2p6")
+material_override = SubResource("ventanal")
+
+[node name="Ventanal03" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-16.36, 2.7, 20.1)
+mesh = SubResource("b_0p12_1p5_2p6")
+material_override = SubResource("ventanal")
+
+[node name="Ventanal10" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(3.56, 2.7, 7.8)
+mesh = SubResource("b_0p12_1p5_2p6")
+material_override = SubResource("ventanal")
+
+[node name="Ventanal11" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(3.56, 2.7, 11.9)
+mesh = SubResource("b_0p12_1p5_2p6")
+material_override = SubResource("ventanal")
+
+[node name="Ventanal12" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(3.56, 2.7, 16)
+mesh = SubResource("b_0p12_1p5_2p6")
+material_override = SubResource("ventanal")
+
+[node name="Ventanal13" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(3.56, 2.7, 20.1)
+mesh = SubResource("b_0p12_1p5_2p6")
+material_override = SubResource("ventanal")
+
+[node name="Volcan" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-30, 13, -95)
+mesh = SubResource("c_5_42_30")
+material_override = SubResource("volcan")
+
+[node name="Lava" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-30, 27.6, -95)
+mesh = SubResource("c_5p2_7p2_2p6")
+material_override = SubResource("lava")
+
+[node name="Humo0" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-29, 32, -95)
+mesh = SubResource("humo0")
+material_override = SubResource("humo")
+cast_shadow = 0
+
+[node name="Humo1" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-26, 36, -95)
+mesh = SubResource("humo1")
+material_override = SubResource("humo")
+cast_shadow = 0
+
+[node name="Humo2" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(-21, 40, -95)
+mesh = SubResource("humo2")
+material_override = SubResource("humo")
+cast_shadow = 0
+
+[node name="Luna" type="MeshInstance3D" parent="Zonas"]
+position = Vector3(45, 52, -80)
+mesh = SubResource("luna")
+material_override = SubResource("luna_mat")
+cast_shadow = 0
+
+[node name="Contenedor" parent="." groups=["contenedores"] instance=ExtResource("contenedor")]
+position = Vector3(-6.4, 0, 0.9)
+
+[node name="ContenedorMercado" parent="." groups=["contenedores"] instance=ExtResource("contenedor")]
+position = Vector3(-8.9, 0, -17.8)
+rotation = Vector3(0, -0.5, 0)
+
+[node name="ContenedorFabrica" parent="." groups=["contenedores"] instance=ExtResource("contenedor")]
+position = Vector3(-3.9, 0, 7)
+rotation = Vector3(0, 2.64159, 0)
+
+[node name="Callejon" parent="." groups=["zonas"] instance=ExtResource("zona")]
+position = Vector3(-6.4, 0, -4.4)
+rotation = Vector3(0, 3.14159, 0)
+
+[node name="Mercado" parent="." groups=["zonas"] instance=ExtResource("zona")]
+position = Vector3(-6.4, 0, -16.4)
+rotation = Vector3(0, 3.14159, 0)
+indice = 1
+ancho = 16.0
+largo = 14.6
+entre_columnas = 0.98
+lugar_monton = Vector3(-3.6, 0, 2.6)
+radio_monton = 1.5
+alto_monton = 2.3
+lugar_contenedor = Vector3(2.5, 0, 1.4)
+
+[node name="Fabrica" parent="." groups=["zonas"] instance=ExtResource("zona")]
+position = Vector3(-6.4, 0, 5.6)
+indice = 2
+ancho = 20.0
+largo = 16.2
+entre_columnas = 0.98
+lugar_monton = Vector3(-4.2, 0, 2.9)
+radio_monton = 1.8
+alto_monton = 2.6
+lugar_contenedor = Vector3(2.5, 0, 1.4)
+
+[node name="RejaMercado" parent="." groups=["rejas"] instance=ExtResource("reja")]
+position = Vector3(-6.4, 0, -16.3)
+zona = 1
+
+[node name="RejaFabrica" parent="." groups=["rejas"] instance=ExtResource("reja")]
+position = Vector3(-6.4, 0, 5.5)
+rotation = Vector3(0, 3.14159, 0)
+zona = 2
+
+[node name="Inundacion" type="MultiMeshInstance3D" parent="."]
+script = ExtResource("s_inundacion")
 
 [node name="Monedas" type="Node3D" parent="." node_paths=PackedStringArray("jugador")]
 script = ExtResource("s_monedas")
@@ -1763,13 +4024,201 @@ shape = SubResource("fb_1_3p1_3p2")
 position = Vector3(-10.1, 1.95, 3.8)
 shape = SubResource("fb_1_3p9_3p2")
 
-[node name="BardaA" type="CollisionShape3D" parent="Solidos"]
-position = Vector3(-6.4, 1.2, -4.3)
-shape = SubResource("fb_6p4_2p4_0p2")
+[node name="BardaA1" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-8.6, 1.2, -4.3)
+shape = SubResource("fb_2_2p4_0p2")
 
-[node name="BardaB" type="CollisionShape3D" parent="Solidos"]
-position = Vector3(-6.4, 1.2, 5.5)
-shape = SubResource("fb_6p4_2p4_0p2")
+[node name="BardaA2" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-4.2, 1.2, -4.3)
+shape = SubResource("fb_2_2p4_0p2")
+
+[node name="BardaB1" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-8.6, 1.2, 5.5)
+shape = SubResource("fb_2_2p4_0p2")
+
+[node name="BardaB2" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-4.2, 1.2, 5.5)
+shape = SubResource("fb_2_2p4_0p2")
+
+[node name="ArcoCallejonA" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-7.62, 1.375, -4.3)
+shape = SubResource("fb_0p26_2p75_0p34")
+
+[node name="ArcoCallejonB" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-5.18, 1.375, -4.3)
+shape = SubResource("fb_0p26_2p75_0p34")
+
+[node name="ArcoFabricaA" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-7.62, 1.375, 5.5)
+shape = SubResource("fb_0p26_2p75_0p34")
+
+[node name="ArcoFabricaB" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-5.18, 1.375, 5.5)
+shape = SubResource("fb_0p26_2p75_0p34")
+
+[node name="PisoCallejon" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-6.4, -0.1, -10.2)
+shape = SubResource("fb_6p4_0p2_12")
+
+[node name="CalA1" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-9.9, 1.7, -14.725)
+shape = SubResource("fb_0p6_3p4_2p95")
+
+[node name="CalA2" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-9.9, 2.05, -11.775)
+shape = SubResource("fb_0p6_4p1_2p95")
+
+[node name="CalA3" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-9.9, 1.5, -8.825)
+shape = SubResource("fb_0p6_3_2p95")
+
+[node name="CalA4" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-9.9, 1.7, -5.875)
+shape = SubResource("fb_0p6_3p4_2p95")
+
+[node name="CalB1" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-2.9, 1.9, -14.725)
+shape = SubResource("fb_0p6_3p8_2p95")
+
+[node name="CalB2" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-2.9, 1.55, -11.775)
+shape = SubResource("fb_0p6_3p1_2p95")
+
+[node name="CalB3" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-2.9, 2.15, -8.825)
+shape = SubResource("fb_0p6_4p3_2p95")
+
+[node name="CalB4" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-2.9, 1.9, -5.875)
+shape = SubResource("fb_0p6_3p8_2p95")
+
+[node name="BardaMercado1" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-11, 1.3, -16.3)
+shape = SubResource("fb_6p8_2p6_0p2")
+
+[node name="BardaMercado2" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-1.8, 1.3, -16.3)
+shape = SubResource("fb_6p8_2p6_0p2")
+
+[node name="ArcoMercadoA" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-7.62, 1.375, -16.3)
+shape = SubResource("fb_0p26_2p75_0p34")
+
+[node name="ArcoMercadoB" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-5.18, 1.375, -16.3)
+shape = SubResource("fb_0p26_2p75_0p34")
+
+[node name="PisoMercado" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-6.4, -0.1, -24.05)
+shape = SubResource("fb_16_0p2_15p7")
+
+[node name="MerA1" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-14.7, 2.1, -30.35)
+shape = SubResource("fb_0p6_4p2_3p1")
+
+[node name="MerA2" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-14.7, 1.75, -27.25)
+shape = SubResource("fb_0p6_3p5_3p1")
+
+[node name="MerA3" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-14.7, 1.95, -24.15)
+shape = SubResource("fb_0p6_3p9_3p1")
+
+[node name="MerA4" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-14.7, 2.1, -21.05)
+shape = SubResource("fb_0p6_4p2_3p1")
+
+[node name="MerA5" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-14.7, 1.75, -17.95)
+shape = SubResource("fb_0p6_3p5_3p1")
+
+[node name="MerB1" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(1.9, 1.8, -30.35)
+shape = SubResource("fb_0p6_3p6_3p1")
+
+[node name="MerB2" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(1.9, 2.2, -27.25)
+shape = SubResource("fb_0p6_4p4_3p1")
+
+[node name="MerB3" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(1.9, 1.65, -24.15)
+shape = SubResource("fb_0p6_3p3_3p1")
+
+[node name="MerB4" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(1.9, 1.8, -21.05)
+shape = SubResource("fb_0p6_3p6_3p1")
+
+[node name="MerB5" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(1.9, 2.2, -17.95)
+shape = SubResource("fb_0p6_4p4_3p1")
+
+[node name="MercadoFondo" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-6.4, 1.9, -32.05)
+shape = SubResource("fb_16_3p8_0p3")
+
+[node name="Puesto00" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-8.7, 0.45, -31.15)
+shape = SubResource("fb_1p7_0p9_0p8")
+
+[node name="Puesto01" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-10.9, 0.45, -31.15)
+shape = SubResource("fb_1p7_0p9_0p8")
+
+[node name="Puesto02" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-13.1, 0.45, -31.15)
+shape = SubResource("fb_1p7_0p9_0p8")
+
+[node name="Puesto10" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-4.1, 0.45, -31.15)
+shape = SubResource("fb_1p7_0p9_0p8")
+
+[node name="Puesto11" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-1.9, 0.45, -31.15)
+shape = SubResource("fb_1p7_0p9_0p8")
+
+[node name="Puesto12" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(0.3, 0.45, -31.15)
+shape = SubResource("fb_1p7_0p9_0p8")
+
+[node name="PisoFabrica" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-6.4, -0.1, 14)
+shape = SubResource("fb_20_0p2_17p2")
+
+[node name="FabricaFrente1" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-12, 1.7, 5.58)
+shape = SubResource("fb_8p8_3p4_0p2")
+
+[node name="FabricaFrente2" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-0.8, 1.7, 5.58)
+shape = SubResource("fb_8p8_3p4_0p2")
+
+[node name="FabricaA" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-16.55, 2.2, 14.1)
+shape = SubResource("fb_0p3_4p4_17")
+
+[node name="FabricaB" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(3.75, 2.2, 14.1)
+shape = SubResource("fb_0p3_4p4_17")
+
+[node name="FabricaC" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-6.4, 2.2, 22.75)
+shape = SubResource("fb_20_4p4_0p3")
+
+[node name="Tanque0" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-13.9, 1.3, 21.65)
+shape = SubResource("fc_0p8_0p8_2p6")
+
+[node name="Tanque1" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-10.9, 1.3, 21.65)
+shape = SubResource("fc_0p8_0p8_2p6")
+
+[node name="Tanque2" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-1.9, 1.3, 21.65)
+shape = SubResource("fc_0p8_0p8_2p6")
+
+[node name="Tanque3" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(1.1, 1.3, 21.65)
+shape = SubResource("fc_0p8_0p8_2p6")
 
 [node name="FachadaA" type="CollisionShape3D" parent="Solidos"]
 position = Vector3(-3.2, 1.4, -3.5)
@@ -1807,7 +4256,7 @@ rotation = Vector3(-0.3, 0, 0)
 current = true
 fov = 68.0
 near = 0.03
-far = 40.0
+far = 220.0
 
 [node name="Manos" type="Node3D" parent="Jugador/Camara"]
 position = Vector3(0.16, -0.4, -0.62)

@@ -2,7 +2,7 @@ class_name Contenedor
 extends Node3D
 ## El contenedor de afuera: aquí se entregan las tortillas y te pagan.
 
-signal entregado(pago: float)
+signal entregado(pago: float, donde: Vector3)
 
 const MAX_VOLANDO := 12
 
@@ -13,9 +13,9 @@ const MAX_VOLANDO := 12
 func aviso(jugador: Jugador) -> String:
 	if jugador.cargado:
 		return "¡Al michi no!"
-	if Partida.en_manos < 1.0:
-		return "Trae tortillas del plato para venderlas"
-	return "[E] Entregar %s tortillas por %s" % [Numeros.texto(Partida.en_manos), Numeros.dinero(Partida.en_manos * Partida.precio_tortilla())]
+	if not Partida.lleva_algo():
+		return "Trae tortillas para venderlas"
+	return "[E] Entregar %s tortillas por %s" % [Numeros.texto(ceilf(Partida.en_manos)), Numeros.dinero(Partida.valor_manos * Partida.precio_tortilla())]
 
 
 func clic(jugador: Jugador) -> void:
@@ -23,17 +23,17 @@ func clic(jugador: Jugador) -> void:
 
 
 func usar(jugador: Jugador) -> void:
-	if jugador.cargado or Partida.en_manos < 1.0:
+	if jugador.cargado or not Partida.lleva_algo():
 		return
-	_volar(jugador.lugar_manos(), int(minf(Partida.en_manos, MAX_VOLANDO)))
+	_volar(jugador.lugar_manos(), ceili(minf(Partida.en_manos, MAX_VOLANDO)))
 	var pago := Partida.entregar()
 	_sonido.play()
-	entregado.emit(pago)
+	entregado.emit(pago, _boca.global_position)
 
 
 func _volar(origen: Vector3, cuantas: int) -> void:
 	for i in cuantas:
-		var tortilla := Tortilla.solo_malla()
+		var tortilla := Tortilla.solo_malla(Partida.tinte_manos())
 		add_child(tortilla)
 		tortilla.global_position = origen
 		var destino := _boca.global_position + Vector3(randf_range(-0.25, 0.25), 0.0, randf_range(-0.4, 0.4))

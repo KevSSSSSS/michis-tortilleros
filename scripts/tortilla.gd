@@ -23,12 +23,13 @@ var _rapidez := 0.0
 
 
 ## Una tortilla sin física, para adornos y animaciones.
-static func solo_malla() -> MeshInstance3D:
+static func solo_malla(tinte := Vector3.ONE) -> MeshInstance3D:
 	var disco := MeshInstance3D.new()
 	disco.mesh = MALLA
 	disco.material_override = _material_comun()
 	disco.scale = TAMANO
 	disco.set_instance_shader_parameter("semilla", randf() * TAU)
+	disco.set_instance_shader_parameter("tinte", tinte)
 	return disco
 
 

@@ -4,6 +4,8 @@ render_mode diffuse_lambert_wrap, specular_disabled;
 
 instance uniform float flexion = 0.0;
 instance uniform float semilla = 0.0;
+// Color del maíz: 1 es amarillo; otras zonas usan maíz azul o chile rojo.
+instance uniform vec3 tinte = vec3(1.0);
 varying vec3 local;
 
 void vertex() {
@@ -30,6 +32,6 @@ void fragment() {
 	float n = ruido(p * 13.0) * 0.75 + ruido(p * 34.0) * 0.25;
 	float t = smoothstep(0.62, 0.80, n);
 	vec3 base = mix(vec3(0.93, 0.70, 0.30), vec3(0.85, 0.55, 0.20), smoothstep(0.27, 0.345, length(p)) * 0.5);
-	ALBEDO = mix(base, vec3(0.42, 0.18, 0.05), t * 0.7);
+	ALBEDO = mix(base * tinte, vec3(0.42, 0.18, 0.05), t * 0.7);
 	ROUGHNESS = 1.0;
 }

@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/zona.gd" id="s"]
+
+[ext_resource type="Script" path="res://scripts/monton.gd" id="m"]
+
+[ext_resource type="Script" path="res://scripts/toma_monton.gd" id="t"]
+
+[ext_resource type="AudioStream" path="res://audio/miau.wav" id="a_miau"]
+
+[sub_resource type="CylinderMesh" id="base_monton"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.008
+radial_segments = 40
+
+[sub_resource type="StandardMaterial3D" id="petate"]
+albedo_color = Color(0.8, 0.62, 0.36, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderShape3D" id="f_monton"]
+radius = 1.0
+height = 1.4
+
+[node name="Zona" type="Node3D"]
+script = ExtResource("s")
+
+[node name="Dormidos" type="MultiMeshInstance3D" parent="."]
+
+[node name="Despiertos" type="MultiMeshInstance3D" parent="."]
+
+[node name="Michis" type="StaticBody3D" parent="."]
+collision_layer = 5
+collision_mask = 0
+
+[node name="Monton" type="Node3D" parent="."]
+
+[node name="Tortillas" type="MultiMeshInstance3D" parent="Monton"]
+script = ExtResource("m")
+
+[node name="Base" type="MeshInstance3D" parent="Monton"]
+position = Vector3(0, 0.004, 0)
+mesh = SubResource("base_monton")
+material_override = SubResource("petate")
+
+[node name="Toma" type="Area3D" parent="Monton"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("t")
+
+[node name="Forma" type="CollisionShape3D" parent="Monton/Toma"]
+position = Vector3(0, 0.7, 0)
+shape = SubResource("f_monton")
+
+[node name="Letrero" type="Label3D" parent="."]
+double_sided = false
+position = Vector3(0, 3.3, -0.35)
+rotation = Vector3(0, 3.14159, 0)
+pixel_size = 0.0036
+text = "Zona"
+font_size = 96
+outline_size = 26
+modulate = Color(1, 0.95, 0.82, 1)
+outline_modulate = Color(0.3, 0.14, 0.07, 1)
+
+[node name="Miau" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("a_miau")
+bus = &"ASMR"
+unit_size = 5.0
+max_polyphony = 4

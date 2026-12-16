@@ -22,6 +22,7 @@ func _process(delta: float) -> void:
 	if absf(_mostrado - meta) < 0.5:
 		_mostrado = meta
 	%Dinero.text = Numeros.dinero(floorf(_mostrado))
+	%EnPlato.text = Numeros.texto(floorf(Partida.total_guardadas()))
 
 
 ## Este dinero ya es tuyo, pero el marcador lo suma cuando llegue cada moneda.
@@ -61,8 +62,7 @@ func noticia(texto: String) -> void:
 
 
 func _actualizar() -> void:
-	%EnPlato.text = Numeros.texto(Partida.en_plato)
-	%EnManos.text = "%s / %s" % [Numeros.texto(Partida.en_manos), Numeros.texto(Partida.capacidad())]
+	%EnManos.text = "%s / %s" % [Numeros.texto(ceilf(Partida.en_manos)), Numeros.texto(Partida.capacidad())]
 	%FilaBigotes.visible = Partida.bigotes > 0
 	%Bigotes.text = "%d (+%d%%)" % [Partida.bigotes, roundi(Partida.bigotes * Partida.BONO_BIGOTE * 100.0)]
 	%Guia.text = _siguiente_paso()
@@ -70,8 +70,12 @@ func _actualizar() -> void:
 
 ## Guía corta que desaparece cuando ya conoces el ciclo.
 func _siguiente_paso() -> String:
-	if Partida.bigotes > 0 or not Partida.niveles.is_empty():
+	if Partida.bigotes > 0 or not Partida.despiertos[0].is_empty():
 		return ""
+	if not Partida.niveles.is_empty():
+		if Partida.en_manos >= 1.0:
+			return "En el callejón del patio hay michis dormidos: mantén clic para darles tortillas"
+		return "Toma tortillas y llévalas al callejón para despertar más michis"
 	if Partida.dinero >= 12.0:
 		return "Presiona Tab y compra tu primera mejora"
 	if Partida.en_manos >= 1.0:

@@ -1,6 +1,6 @@
 class_name Plato
 extends Node3D
-## El plato donde caen las tortillas. Muestra hasta 20; el resto solo se cuenta.
+## El plato donde caen las tortillas. Muestra hasta 20; las demás caen al piso (ver Inundacion).
 
 const MAX_VISIBLES := 20
 const GROSOR := 0.022
@@ -35,7 +35,7 @@ func aviso(jugador: Jugador) -> String:
 
 
 func usar(jugador: Jugador) -> void:
-	if jugador.cargado or Partida.tomar_del_plato() <= 0.0:
+	if jugador.cargado or Partida.tomar_de(Partida.COCINA) <= 0.0:
 		return
 	jugador.sonar_tortilla()
 	ajustar()

@@ -29,6 +29,15 @@ const RAZAS: Array[Raza] = [
 	preload("res://datos/razas/negro.tres"),
 	preload("res://datos/razas/blanco.tres"),
 ]
+const ZONAS: Array[DatosZona] = [
+	preload("res://datos/zonas/callejon.tres"),
+	preload("res://datos/zonas/mercado.tres"),
+	preload("res://datos/zonas/fabrica.tres"),
+]
+const COCINA := -1 ## El plato de la cocina, donde se pide una zona.
+const RITMO_CALLEJERO := 0.07 ## Tortillas por segundo de un callejero sin mejoras.
+const BONO_ZONA := 1.5 ## Multiplica el precio por cada zona con todos despiertos.
+
 const MEJORAS: Array[Mejora] = [
 	preload("res://datos/mejoras/mesa.tres"),
 	preload("res://datos/mejoras/mantel.tres"),
@@ -53,6 +62,11 @@ var bigotes := 0
 var niveles := {}
 var en_plato := 0.0
 var en_manos := 0.0
+var valor_manos := 0.0 ## Lo que llevas, medido en tortillas normales.
+var zona_manos := COCINA ## De dónde fueron las últimas que tomaste.
+var montones: Array[float] = [0.0, 0.0, 0.0]
+var despiertos: Array = [[], [], []] ## Número de cada michi despierto, por zona.
+var abiertas: Array = [true, false, false]
 var activos: Array[int] = [0, 0, 0, 0, 0] ## Michis de cada raza trabajando en mesas.
 var michis: Array = [] ## Posición y raza de cada michi; lo llena la escena principal.
 var regalo_fuera := 0.0 ## Tortillas hechas mientras el juego estaba cerrado.
@@ -61,11 +75,15 @@ var _ruta := RUTA
 var _hasta_guardar := GUARDAR_CADA
 
 
-func _ready() -> void:
+func _init() -> void:
 	# Las pruebas usan otro archivo: godot -- --partida=ruta
+	# Se lee aquí y no en _ready: un --script empieza antes de _ready y guardaría en la partida real.
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--partida="):
 			_ruta = arg.trim_prefix("--partida=")
+
+
+func _ready() -> void:
 	_cargar()
 
 
@@ -104,7 +122,7 @@ func capacidad() -> float:
 	return floorf(10.0 * pow(1.6, nivel(&"brazos")))
 
 func precio_tortilla() -> float:
-	return pow(1.35, nivel(&"receta")) * pow(1.2, nivel(&"comal")) * (1.0 + activos[4] * encanto()) * multiplicador()
+	return pow(1.35, nivel(&"receta")) * pow(1.2, nivel(&"comal")) * (1.0 + activos[4] * encanto()) * pow(BONO_ZONA, zonas_completas()) * multiplicador()
 
 func multiplicador() -> float:
 	return 1.0 + bigotes * BONO_BIGOTE
@@ -155,8 +173,20 @@ func produccion() -> float:
 	return total
 
 
+## Tortillas por segundo que hacen los callejeros despiertos de una zona.
+func produccion_zona(zona: int) -> float:
+	return despiertos[zona].size() * RITMO_CALLEJERO * RITMO_BASE / ritmo() * fuerza() * (1.0 + activos[1] * compania())
+
+## Toda la producción, medida en tortillas normales.
+func produccion_total() -> float:
+	var total := produccion()
+	for zona in ZONAS.size():
+		total += produccion_zona(zona) * ZONAS[zona].valor_tortilla
+	return total
+
+
 func premio_dorado() -> float:
-	return floorf((20.0 + 20.0 * produccion()) * precio_tortilla() * suerte())
+	return floorf((20.0 + 20.0 * produccion_total()) * precio_tortilla() * suerte())
 
 
 # --- Dinero y tortillas ---
@@ -172,29 +202,113 @@ func sumar_al_plato(cantidad: float) -> void:
 	cambio.emit()
 
 
-## Pasa tortillas del plato a las manos y devuelve cuántas cupieron.
-func tomar_del_plato() -> float:
-	var n := minf(en_plato, capacidad() - en_manos)
-	en_plato -= n
+func guardadas(zona: int) -> float:
+	return en_plato if zona == COCINA else montones[zona]
+
+
+func _quitar_guardadas(zona: int, cantidad: float) -> void:
+	if zona == COCINA:
+		en_plato -= cantidad
+	else:
+		montones[zona] -= cantidad
+
+
+func total_guardadas() -> float:
+	return en_plato + montones[0] + montones[1] + montones[2]
+
+
+func valor_de(zona: int) -> float:
+	return 1.0 if zona == COCINA else ZONAS[zona].valor_tortilla
+
+
+func tinte_manos() -> Vector3:
+	return Vector3.ONE if zona_manos == COCINA else ZONAS[zona_manos].tinte
+
+
+## Pasa tortillas del plato o de un montón a las manos y devuelve cuántas cupieron.
+func tomar_de(zona: int) -> float:
+	var n := minf(guardadas(zona), capacidad() - en_manos)
+	if n <= 0.0:
+		return 0.0
+	_quitar_guardadas(zona, n)
 	en_manos += n
+	valor_manos += n * valor_de(zona)
+	zona_manos = zona
 	cambio.emit()
 	return n
 
 
+func lleva_algo() -> bool:
+	return en_manos > 0.01
+
+
 ## Vende lo que llevas en las manos y devuelve el dinero ganado.
 func entregar() -> float:
-	var pago := en_manos * precio_tortilla()
+	var pago := valor_manos * precio_tortilla()
 	en_manos = 0.0
+	valor_manos = 0.0
 	ganar(pago)
 	return pago
 
 
-func vender_del_plato(cantidad: float) -> float:
-	var n := minf(en_plato, cantidad)
-	en_plato -= n
-	var pago := n * precio_tortilla()
+## El repartidor vacía primero lo que más vale.
+func vender_guardadas(cantidad: float) -> float:
+	var pago := 0.0
+	for zona: int in [2, 1, 0, COCINA]:
+		var n := minf(floorf(guardadas(zona)), cantidad)
+		_quitar_guardadas(zona, n)
+		cantidad -= n
+		pago += n * valor_de(zona) * precio_tortilla()
 	ganar(pago)
 	return pago
+
+
+# --- Zonas ---
+
+func comida_para(zona: int) -> float:
+	return ZONAS[zona].comida(despiertos[zona].size())
+
+func zona_completa(zona: int) -> bool:
+	return despiertos[zona].size() >= ZONAS[zona].cupo
+
+func zonas_completas() -> int:
+	return range(ZONAS.size()).filter(zona_completa).size()
+
+
+## Gasta hasta `comida` de lo que llevas en las manos; devuelve cuánta se comió.
+func dar_de_comer(comida: float) -> float:
+	var dada := minf(comida, valor_manos)
+	if dada <= 0.0:
+		return 0.0
+	en_manos *= 1.0 - dada / valor_manos
+	valor_manos -= dada
+	if en_manos < 0.01 or valor_manos < 0.01:
+		en_manos = 0.0
+		valor_manos = 0.0
+	cambio.emit()
+	return dada
+
+
+func despertar(zona: int, michi: int) -> void:
+	despiertos[zona].append(michi)
+	cambio.emit()
+
+
+func abrir_zona(zona: int) -> bool:
+	if abiertas[zona] or dinero < ZONAS[zona].precio_entrada:
+		return false
+	dinero -= ZONAS[zona].precio_entrada
+	abiertas[zona] = true
+	cambio.emit()
+	guardar()
+	return true
+
+
+func _vaciar_zonas() -> void:
+	for zona in ZONAS.size():
+		montones[zona] = 0.0
+		despiertos[zona] = []
+		abiertas[zona] = ZONAS[zona].precio_entrada == 0.0
 
 
 # --- Tienda ---
@@ -276,7 +390,7 @@ func comprar(mejora: Mejora) -> bool:
 # --- La Siesta (prestigio) ---
 
 func bigotes_por_siesta() -> int:
-	return int(sqrt(ganado / META_SIESTA))
+	return int(pow(ganado / META_SIESTA, 0.25))
 
 
 func dormir_siesta() -> void:
@@ -287,7 +401,9 @@ func dormir_siesta() -> void:
 	activos.fill(0)
 	en_plato = 0.0
 	en_manos = 0.0
+	valor_manos = 0.0
 	michis = []
+	_vaciar_zonas()
 	guardar()
 
 
@@ -302,7 +418,8 @@ func guardar() -> void:
 		return
 	archivo.store_string(JSON.stringify({
 		"dinero": dinero, "ganado": ganado, "bigotes": bigotes, "niveles": niveles,
-		"en_plato": en_plato, "en_manos": en_manos, "michis": michis,
+		"en_plato": en_plato, "en_manos": en_manos, "valor_manos": valor_manos, "michis": michis,
+		"montones": montones, "despiertos": despiertos, "abiertas": abiertas,
 		"cuando": Time.get_unix_time_from_system(),
 	}))
 
@@ -319,7 +436,13 @@ func _cargar() -> void:
 	bigotes = int(datos.get("bigotes", 0))
 	en_plato = datos.get("en_plato", 0.0)
 	en_manos = datos.get("en_manos", 0.0)
+	valor_manos = datos.get("valor_manos", en_manos)
 	michis = datos.get("michis", [])
+	for zona in ZONAS.size():
+		if datos.has("montones") and zona < datos.montones.size():
+			montones[zona] = datos.montones[zona]
+			abiertas[zona] = datos.abiertas[zona]
+			despiertos[zona] = datos.despiertos[zona].map(func(n: float) -> int: return int(n))
 	for id: String in datos.get("niveles", {}):
 		niveles[StringName(id)] = int(datos.niveles[id])
 	_actualizar_partida_vieja()
@@ -341,5 +464,11 @@ func _actualizar_partida_vieja() -> void:
 func _producir_fuera(segundos: float) -> void:
 	if segundos < 60.0:
 		return
-	regalo_fuera = floorf(produccion() * minf(segundos, MAX_HORAS_FUERA * 3600.0) * RENDIMIENTO_FUERA)
-	en_plato += regalo_fuera
+	segundos = minf(segundos, MAX_HORAS_FUERA * 3600.0) * RENDIMIENTO_FUERA
+	var hechas := floorf(produccion() * segundos)
+	en_plato += hechas
+	regalo_fuera = hechas
+	for zona in ZONAS.size():
+		hechas = floorf(produccion_zona(zona) * segundos)
+		montones[zona] += hechas
+		regalo_fuera += hechas

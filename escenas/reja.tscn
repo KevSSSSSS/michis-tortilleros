@@ -1,0 +1,139 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/reja.gd" id="s"]
+
+[ext_resource type="AudioStream" path="res://audio/puerta.wav" id="a_puerta"]
+
+[sub_resource type="StandardMaterial3D" id="reja"]
+albedo_color = Color(0.14, 0.16, 0.22, 1)
+roughness = 0.5
+metallic = 0.5
+
+[sub_resource type="CylinderMesh" id="barra"]
+top_radius = 0.022
+bottom_radius = 0.022
+height = 2.4
+radial_segments = 8
+
+[sub_resource type="BoxMesh" id="travesano"]
+size = Vector3(2.36, 0.07, 0.06)
+
+[sub_resource type="BoxMesh" id="placa"]
+size = Vector3(1.5, 0.62, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="placa_mat"]
+albedo_color = Color(0.8, 0.36, 0.16, 1)
+roughness = 0.9
+
+[sub_resource type="BoxShape3D" id="f_reja"]
+size = Vector3(2.4, 2.4, 0.14)
+
+[node name="Reja" type="Node3D"]
+script = ExtResource("s")
+
+[node name="Hojas" type="Node3D" parent="."]
+
+[node name="Barra0" type="MeshInstance3D" parent="Hojas"]
+position = Vector3(-1.08, 1.2, 0)
+mesh = SubResource("barra")
+material_override = SubResource("reja")
+
+[node name="Barra1" type="MeshInstance3D" parent="Hojas"]
+position = Vector3(-0.9, 1.2, 0)
+mesh = SubResource("barra")
+material_override = SubResource("reja")
+
+[node name="Barra2" type="MeshInstance3D" parent="Hojas"]
+position = Vector3(-0.72, 1.2, 0)
+mesh = SubResource("barra")
+material_override = SubResource("reja")
+
+[node name="Barra3" type="MeshInstance3D" parent="Hojas"]
+position = Vector3(-0.54, 1.2, 0)
+mesh = SubResource("barra")
+material_override = SubResource("reja")
+
+[node name="Barra4" type="MeshInstance3D" parent="Hojas"]
+position = Vector3(-0.36, 1.2, 0)
+mesh = SubResource("barra")
+material_override = SubResource("reja")
+
+[node name="Barra5" type="MeshInstance3D" parent="Hojas"]
+position = Vector3(-0.18, 1.2, 0)
+mesh = SubResource("barra")
+material_override = SubResource("reja")
+
+[node name="Barra6" type="MeshInstance3D" parent="Hojas"]
+position = Vector3(0, 1.2, 0)
+mesh = SubResource("barra")
+material_override = SubResource("reja")
+
+[node name="Barra7" type="MeshInstance3D" parent="Hojas"]
+position = Vector3(0.18, 1.2, 0)
+mesh = SubResource("barra")
+material_override = SubResource("reja")
+
+[node name="Barra8" type="MeshInstance3D" parent="Hojas"]
+position = Vector3(0.36, 1.2, 0)
+mesh = SubResource("barra")
+material_override = SubResource("reja")
+
+[node name="Barra9" type="MeshInstance3D" parent="Hojas"]
+position = Vector3(0.54, 1.2, 0)
+mesh = SubResource("barra")
+material_override = SubResource("reja")
+
+[node name="Barra10" type="MeshInstance3D" parent="Hojas"]
+position = Vector3(0.72, 1.2, 0)
+mesh = SubResource("barra")
+material_override = SubResource("reja")
+
+[node name="Barra11" type="MeshInstance3D" parent="Hojas"]
+position = Vector3(0.9, 1.2, 0)
+mesh = SubResource("barra")
+material_override = SubResource("reja")
+
+[node name="Barra12" type="MeshInstance3D" parent="Hojas"]
+position = Vector3(1.08, 1.2, 0)
+mesh = SubResource("barra")
+material_override = SubResource("reja")
+
+[node name="Travesano0" type="MeshInstance3D" parent="Hojas"]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("travesano")
+material_override = SubResource("reja")
+
+[node name="Travesano1" type="MeshInstance3D" parent="Hojas"]
+position = Vector3(0, 1.2, 0)
+mesh = SubResource("travesano")
+material_override = SubResource("reja")
+
+[node name="Travesano2" type="MeshInstance3D" parent="Hojas"]
+position = Vector3(0, 2.3, 0)
+mesh = SubResource("travesano")
+material_override = SubResource("reja")
+
+[node name="Placa" type="MeshInstance3D" parent="Hojas"]
+position = Vector3(0, 1.65, 0.05)
+mesh = SubResource("placa")
+material_override = SubResource("placa_mat")
+
+[node name="Cuerpo" type="StaticBody3D" parent="Hojas"]
+
+[node name="Forma" type="CollisionShape3D" parent="Hojas/Cuerpo"]
+position = Vector3(0, 1.2, 0)
+shape = SubResource("f_reja")
+
+[node name="Letrero" type="Label3D" parent="."]
+position = Vector3(0, 1.65, 0.09)
+pixel_size = 0.0026
+text = "Zona"
+font_size = 96
+outline_size = 26
+modulate = Color(1, 0.95, 0.82, 1)
+outline_modulate = Color(0.3, 0.14, 0.07, 1)
+
+[node name="Sonido" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("a_puerta")
+bus = &"ASMR"
+unit_size = 4.0

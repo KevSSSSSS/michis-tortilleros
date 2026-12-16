@@ -135,7 +135,7 @@ func _actualizar_siesta() -> void:
 		%TextoSiesta.text = "Gana %s en esta ronda para mandar a todos a dormir y recibir bigotes dorados (llevas %s)." % [Numeros.dinero(Partida.META_SIESTA), Numeros.dinero(floorf(Partida.ganado))]
 		_siesta.text = "La Siesta"
 	else:
-		%TextoSiesta.text = "Pierdes dinero, michis y mejoras, pero ganas %s: +%d%% de ganancias para siempre." % ["1 bigote dorado" if premio == 1 else "%d bigotes dorados" % premio, roundi(premio * Partida.BONO_BIGOTE * 100.0)]
+		%TextoSiesta.text = "Pierdes dinero, michis, zonas y mejoras, pero ganas %s: +%d%% de ganancias para siempre." % ["1 bigote dorado" if premio == 1 else "%d bigotes dorados" % premio, roundi(premio * Partida.BONO_BIGOTE * 100.0)]
 		_siesta.text = "¿Seguro? Toca otra vez" if _confirmando else "La Siesta"
 
 

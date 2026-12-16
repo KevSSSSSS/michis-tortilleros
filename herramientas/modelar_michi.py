@@ -276,6 +276,71 @@ def color_moneda(p):
     return mezcla(np.tile(v(.88, .48, .08), (len(p), 1)), v(1., .74, .20), alto), np.zeros(len(p))
 
 
+# --- Michis callejeros: una sola malla ligera para dibujar cientos --------------
+# La coordenada U guarda la parte, para animarla en shaders/callejero.gdshader.
+CUERPO, CABEZA, BRAZO_IZQ, BRAZO_DER, MASA = range(5)
+
+def dormido(p):
+    """Hecho bolita: lomo redondo con la cola enroscada."""
+    d = elipse(p, (0, .25, -.05), (.47, .30, .56))
+    d = une(d, elipse(espejo(p), (.30, .16, -.25), (.22, .18, .28)), .1)
+    for (a, b) in (((.30, .09, -.50), (.52, .08, -.15)), ((.52, .08, -.15), (.50, .08, .28)), ((.50, .08, .28), (.25, .08, .52))):
+        d = une(d, hueso(p, a, b, .085, .085), .05)
+    return d
+
+def color_dormido(p):
+    x, y, z = p.T
+    c = mezcla(np.tile(NARANJA, (len(p), 1)), RAYA, suave(.2, .6, np.sin(z * 15 + abs(x) * 2)) * suave(.2, .32, y) * .9)
+    return mezcla(c, CREMA, suave(.30, .42, z) * suave(.2, .15, y)), None
+
+def cola_parada(p):
+    return une(hueso(p, (.12, .16, -.36), (.42, .20, -.62), .09, .09), hueso(p, (.42, .20, -.62), (.52, .62, -.60), .09, .105), .08)
+
+def masa(p):
+    return np.maximum(elipse(p, (0, 0, 0), (.46, .30, .38)), -p[..., 1])
+
+def color_masa(p): return np.zeros((len(p), 3)), None
+
+def junta(nombre, piezas):
+    """piezas: (forma, lo, hi, paso, color, parte, base 3x3, posición)"""
+    P, N, F, C, U, n = [], [], [], [], [], 0
+    for f, lo, hi, h, pinta, parte, base, pos in piezas:
+        p, nn, ff = malla(f, lo, hi, h)
+        C.append(pinta(p)[0]); P.append(p @ base + v(*pos)); N.append(nn @ base); F.append(ff + n)
+        U.append(np.full(len(p), parte / 8)); n += len(p)
+    guarda(nombre, np.concatenate(P), np.concatenate(N), np.concatenate(F), np.concatenate(C), np.concatenate(U))
+
+def callejeros():
+    I = np.eye(3); cab = ((-.7, -.5, -.55), (.7, .72, .6), .046, color_cabeza, CABEZA)
+    def hacia(a, b):
+        z = v(*b) - v(*a); z /= largo(z); x = np.cross(v(0, 1, 0), z); x /= largo(x)
+        return np.stack([x, np.cross(z, x), z])
+    c, s = np.cos(.22), np.sin(.22)
+    junta("callejero_dormido", [
+        (dormido, (-.75, -.1, -.8), (.75, .7, .75), .052, color_dormido, CUERPO, I, (0, 0, 0)),
+        (cabeza, *cab, np.array([[c, s, 0], [-s, c, 0], [0, 0, 1]]), (-.04, .36, .46))])
+    izq, der = ((-.23, .70, .16), (-.17, .36, .62)), ((.23, .70, .16), (.17, .36, .62))
+    junta("callejero", [
+        (cuerpo, (-.75, -.1, -.65), (.75, 1.2, .75), .052, color_cuerpo, CUERPO, I, (0, 0, 0)),
+        (cola_parada, (-.1, 0, -.85), (.75, .85, -.2), .05, lambda p: (mezcla(np.tile(NARANJA, (len(p), 1)), CREMA, suave(.56, .62, p[:, 1])), None), CUERPO, I, (0, 0, 0)),
+        (cabeza, *cab, I, (0, 1.22, .14)),
+        (brazo, (-.25, -.25, -.25), (.25, .25, .9), .045, color_brazo, BRAZO_IZQ, hacia(*izq), izq[0]),
+        (brazo, (-.25, -.25, -.25), (.25, .25, .9), .045, color_brazo, BRAZO_DER, hacia(*der), der[0]),
+        (masa, (-.55, -.1, -.5), (.55, .4, .5), .06, color_masa, MASA, I, (0, 0, .80))])
+
+def tortilla_simple(radio=.16, alto=.02, lados=14):
+    """Para montañas de miles: solo tapas y canto."""
+    P, N, F = [(0, alto, 0)], [(0, 1, 0)], []
+    for y, ny in ((alto, 1), (alto, 0), (0, 0)):
+        for j in range(lados):
+            a = 2 * np.pi * j / lados
+            P.append((radio * np.cos(a), y, radio * np.sin(a))); N.append((0, 1, 0) if ny else (np.cos(a), 0, np.sin(a)))
+    for j in range(lados):
+        k = (j + 1) % lados; a, b = 1 + lados, 1 + 2 * lados
+        F += [(0, 1 + k, 1 + j), (a + j, a + k, b + j), (a + k, b + k, b + j)]
+    P = np.array(P, float); guarda("tortilla_simple", P, np.array(N, float), np.array(F), np.ones((len(P), 3)), np.zeros(len(P)))
+
+
 if __name__ == "__main__":
     SALIDA.mkdir(exist_ok=True)
     exporta("cuerpo", cuerpo, (-.75, -.1, -.65), (.75, 1.2, .75), .026, color_cuerpo)
@@ -286,5 +351,7 @@ if __name__ == "__main__":
     exporta("paliacate", paliacate, (-.5, .45, -.55), (.5, 1.15, .6), .0125, liso((.80, .10, .12)))
     detalles_cara()
     tortilla()
+    tortilla_simple()
+    callejeros()
     exporta("moneda", moneda, (-.106, -.106, -.02), (.106, .106, .02), .0036, color_moneda)
     print("ojo z =", round(sobre_cara(*OJO), 3), " nariz z =", round(sobre_cara(0, -.062), 3))

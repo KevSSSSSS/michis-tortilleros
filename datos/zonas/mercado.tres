@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DatosZona" format=3]
+
+[ext_resource type="Script" path="res://scripts/datos_zona.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nombre = "El Mercado"
+cupo = 80
+precio_entrada = 60000.0
+costo_base = 400.0
+crecimiento = 1.045
+valor_tortilla = 5.0
+tortilla = "tortillas de maíz azul"
+tinte = Vector3(0.36, 0.6, 2.5)
