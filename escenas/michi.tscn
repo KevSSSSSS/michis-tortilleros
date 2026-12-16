@@ -1,0 +1,241 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/michi.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="naranja"]
+albedo_color = Color(0.95, 0.55, 0.2, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="rayas"]
+albedo_color = Color(0.8, 0.38, 0.1, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="crema"]
+albedo_color = Color(1, 0.9, 0.76, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="negro"]
+albedo_color = Color(0.08, 0.06, 0.06, 1)
+roughness = 0.2
+
+[sub_resource type="StandardMaterial3D" id="rosa"]
+albedo_color = Color(0.95, 0.55, 0.55, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="masa"]
+albedo_color = Color(0.96, 0.86, 0.6, 1)
+roughness = 0.7
+
+[sub_resource type="SphereMesh" id="m_cuerpo"]
+material = SubResource("naranja")
+radius = 0.5
+height = 1.0
+
+[sub_resource type="SphereMesh" id="m_panza"]
+material = SubResource("crema")
+radius = 0.36
+height = 0.72
+
+[sub_resource type="SphereMesh" id="m_cabeza"]
+material = SubResource("naranja")
+radius = 0.42
+height = 0.84
+
+[sub_resource type="SphereMesh" id="m_hocico"]
+material = SubResource("crema")
+radius = 0.13
+height = 0.26
+
+[sub_resource type="SphereMesh" id="m_ojo"]
+material = SubResource("negro")
+radius = 0.065
+height = 0.13
+
+[sub_resource type="SphereMesh" id="m_nariz"]
+material = SubResource("rosa")
+radius = 0.04
+height = 0.08
+
+[sub_resource type="CylinderMesh" id="m_oreja"]
+material = SubResource("naranja")
+top_radius = 0.02
+bottom_radius = 0.16
+height = 0.3
+
+[sub_resource type="CylinderMesh" id="m_oreja_in"]
+material = SubResource("rosa")
+top_radius = 0.01
+bottom_radius = 0.09
+height = 0.2
+
+[sub_resource type="CapsuleMesh" id="m_raya"]
+material = SubResource("rayas")
+radius = 0.03
+height = 0.2
+
+[sub_resource type="CapsuleMesh" id="m_cola"]
+material = SubResource("naranja")
+radius = 0.09
+height = 0.75
+
+[sub_resource type="SphereMesh" id="m_punta"]
+material = SubResource("crema")
+radius = 0.1
+height = 0.2
+
+[sub_resource type="CapsuleMesh" id="m_brazo"]
+material = SubResource("naranja")
+radius = 0.115
+height = 0.6
+
+[sub_resource type="SphereMesh" id="m_manita"]
+material = SubResource("crema")
+radius = 0.14
+height = 0.28
+
+[sub_resource type="SphereMesh" id="m_masa"]
+material = SubResource("masa")
+radius = 0.42
+height = 0.84
+
+[sub_resource type="BoxShape3D" id="forma"]
+size = Vector3(1.4, 1.9, 2)
+
+[node name="Michi" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Cuerpo" type="Node3D" parent="."]
+
+[node name="Torso" type="MeshInstance3D" parent="Cuerpo"]
+position = Vector3(0, 0.55, 0)
+scale = Vector3(1.05, 1.15, 1)
+mesh = SubResource("m_cuerpo")
+
+[node name="Panza" type="MeshInstance3D" parent="Cuerpo"]
+position = Vector3(0, 0.5, 0.22)
+scale = Vector3(1, 1.1, 0.9)
+mesh = SubResource("m_panza")
+
+[node name="Cabeza" type="Node3D" parent="Cuerpo"]
+position = Vector3(0, 1.25, 0.2)
+
+[node name="Craneo" type="MeshInstance3D" parent="Cuerpo/Cabeza"]
+position = Vector3(0, 0, 0)
+scale = Vector3(1.12, 0.95, 1)
+mesh = SubResource("m_cabeza")
+
+[node name="OrejaIzq" type="MeshInstance3D" parent="Cuerpo/Cabeza"]
+position = Vector3(-0.27, 0.38, 0)
+rotation = Vector3(0, 0, 0.3)
+mesh = SubResource("m_oreja")
+
+[node name="OrejaDer" type="MeshInstance3D" parent="Cuerpo/Cabeza"]
+position = Vector3(0.27, 0.38, 0)
+rotation = Vector3(0, 0, -0.3)
+mesh = SubResource("m_oreja")
+
+[node name="OrejaIzqDentro" type="MeshInstance3D" parent="Cuerpo/Cabeza"]
+position = Vector3(-0.265, 0.37, 0.085)
+rotation = Vector3(0, 0, 0.3)
+mesh = SubResource("m_oreja_in")
+
+[node name="OrejaDerDentro" type="MeshInstance3D" parent="Cuerpo/Cabeza"]
+position = Vector3(0.265, 0.37, 0.085)
+rotation = Vector3(0, 0, -0.3)
+mesh = SubResource("m_oreja_in")
+
+[node name="OjoIzq" type="MeshInstance3D" parent="Cuerpo/Cabeza"]
+position = Vector3(-0.17, 0.05, 0.365)
+scale = Vector3(1, 1.3, 0.6)
+mesh = SubResource("m_ojo")
+
+[node name="OjoDer" type="MeshInstance3D" parent="Cuerpo/Cabeza"]
+position = Vector3(0.17, 0.05, 0.365)
+scale = Vector3(1, 1.3, 0.6)
+mesh = SubResource("m_ojo")
+
+[node name="HocicoIzq" type="MeshInstance3D" parent="Cuerpo/Cabeza"]
+position = Vector3(-0.07, -0.11, 0.34)
+mesh = SubResource("m_hocico")
+
+[node name="HocicoDer" type="MeshInstance3D" parent="Cuerpo/Cabeza"]
+position = Vector3(0.07, -0.11, 0.34)
+mesh = SubResource("m_hocico")
+
+[node name="Nariz" type="MeshInstance3D" parent="Cuerpo/Cabeza"]
+position = Vector3(0, -0.04, 0.46)
+scale = Vector3(1.2, 0.8, 0.8)
+mesh = SubResource("m_nariz")
+
+[node name="RayaCentro" type="MeshInstance3D" parent="Cuerpo/Cabeza"]
+position = Vector3(0, 0.31, 0.25)
+rotation = Vector3(-0.9, 0, 0)
+mesh = SubResource("m_raya")
+
+[node name="RayaIzq" type="MeshInstance3D" parent="Cuerpo/Cabeza"]
+position = Vector3(-0.12, 0.29, 0.25)
+rotation = Vector3(-0.9, 0, 0)
+scale = Vector3(0.9, 0.8, 0.9)
+mesh = SubResource("m_raya")
+
+[node name="RayaDer" type="MeshInstance3D" parent="Cuerpo/Cabeza"]
+position = Vector3(0.12, 0.29, 0.25)
+rotation = Vector3(-0.9, 0, 0)
+scale = Vector3(0.9, 0.8, 0.9)
+mesh = SubResource("m_raya")
+
+[node name="Cola" type="Node3D" parent="Cuerpo"]
+position = Vector3(0.3, 0.3, -0.4)
+
+[node name="Base" type="MeshInstance3D" parent="Cuerpo/Cola"]
+position = Vector3(0.1, 0.32, -0.05)
+rotation = Vector3(0, 0, -0.3)
+mesh = SubResource("m_cola")
+
+[node name="Punta" type="MeshInstance3D" parent="Cuerpo/Cola"]
+position = Vector3(0.2, 0.66, -0.05)
+mesh = SubResource("m_punta")
+
+[node name="PataIzq" type="Node3D" parent="."]
+position = Vector3(-0.2, 0.62, 0.62)
+
+[node name="Brazo" type="MeshInstance3D" parent="PataIzq"]
+position = Vector3(0, 0.05, -0.08)
+rotation = Vector3(1.05, 0, 0)
+mesh = SubResource("m_brazo")
+
+[node name="Manita" type="MeshInstance3D" parent="PataIzq"]
+position = Vector3(0, -0.08, 0.2)
+scale = Vector3(1, 0.75, 1.15)
+mesh = SubResource("m_manita")
+
+[node name="PataDer" type="Node3D" parent="."]
+position = Vector3(0.2, 0.62, 0.62)
+
+[node name="Brazo" type="MeshInstance3D" parent="PataDer"]
+position = Vector3(0, 0.05, -0.08)
+rotation = Vector3(1.05, 0, 0)
+mesh = SubResource("m_brazo")
+
+[node name="Manita" type="MeshInstance3D" parent="PataDer"]
+position = Vector3(0, -0.08, 0.2)
+scale = Vector3(1, 0.75, 1.15)
+mesh = SubResource("m_manita")
+
+[node name="Masa" type="Node3D" parent="."]
+position = Vector3(0, 0, 0.95)
+
+[node name="Bola" type="MeshInstance3D" parent="Masa"]
+position = Vector3(0, 0.2, 0)
+scale = Vector3(1.15, 0.62, 1)
+mesh = SubResource("m_masa")
+
+[node name="AreaClic" type="Area3D" parent="."]
+
+[node name="Forma" type="CollisionShape3D" parent="AreaClic"]
+position = Vector3(0, 0.85, 0.4)
+shape = SubResource("forma")
+
+[node name="Sonido" type="AudioStreamPlayer" parent="."]
+volume_db = -6.0
+max_polyphony = 4

@@ -1,0 +1,197 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/principal.gd" id="1"]
+
+[ext_resource type="PackedScene" path="res://escenas/michi.tscn" id="2"]
+
+[ext_resource type="PackedScene" path="res://escenas/tortilla.tscn" id="3"]
+
+[sub_resource type="StandardMaterial3D" id="piso"]
+albedo_color = Color(0.72, 0.36, 0.24, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="pared"]
+albedo_color = Color(0.98, 0.83, 0.55, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="azulejo"]
+albedo_color = Color(0.16, 0.42, 0.68, 1)
+roughness = 0.4
+
+[sub_resource type="StandardMaterial3D" id="madera"]
+albedo_color = Color(0.52, 0.3, 0.17, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="barro"]
+albedo_color = Color(0.66, 0.29, 0.17, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="m_piso"]
+material = SubResource("piso")
+size = Vector3(5, 0.2, 5)
+
+[sub_resource type="BoxMesh" id="m_pared_a"]
+material = SubResource("pared")
+size = Vector3(5, 3.6, 0.2)
+
+[sub_resource type="BoxMesh" id="m_pared_b"]
+material = SubResource("pared")
+size = Vector3(0.2, 3.6, 5)
+
+[sub_resource type="BoxMesh" id="m_azul_a"]
+material = SubResource("azulejo")
+size = Vector3(5.02, 0.45, 0.24)
+
+[sub_resource type="BoxMesh" id="m_azul_b"]
+material = SubResource("azulejo")
+size = Vector3(0.24, 0.45, 5.02)
+
+[sub_resource type="BoxMesh" id="m_tabla"]
+material = SubResource("madera")
+size = Vector3(3.6, 0.16, 2.6)
+
+[sub_resource type="BoxMesh" id="m_pata"]
+material = SubResource("madera")
+size = Vector3(0.18, 0.8, 0.18)
+
+[sub_resource type="CylinderMesh" id="m_plato"]
+material = SubResource("barro")
+top_radius = 0.52
+bottom_radius = 0.36
+height = 0.1
+
+[sub_resource type="Environment" id="ambiente"]
+background_mode = 1
+background_color = Color(0.99, 0.91, 0.78, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 0.9, 0.8, 1)
+ambient_light_energy = 0.45
+tonemap_mode = 2
+ssao_enabled = true
+
+[sub_resource type="StyleBoxFlat" id="barra_fondo"]
+bg_color = Color(0.36, 0.2, 0.12, 0.3)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="barra_llena"]
+bg_color = Color(0.91, 0.45, 0.16, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[node name="Principal" type="Node3D"]
+script = ExtResource("1")
+escena_tortilla = ExtResource("3")
+
+[node name="Ambiente" type="WorldEnvironment" parent="."]
+environment = SubResource("ambiente")
+
+[node name="Sol" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.95, 0.35, 0)
+light_color = Color(1, 0.93, 0.82, 1)
+light_energy = 0.85
+shadow_enabled = true
+shadow_normal_bias = 3.0
+shadow_blur = 1.5
+directional_shadow_max_distance = 40.0
+
+[node name="Camara" type="Camera3D" parent="."]
+position = Vector3(10, 9.05, 10)
+rotation = Vector3(-0.5236, 0.7854, 0)
+projection = 1
+size = 5.4
+far = 60.0
+current = true
+
+[node name="Cocina" type="Node3D" parent="."]
+
+[node name="Piso" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(0, -1.06, 0)
+mesh = SubResource("m_piso")
+
+[node name="ParedFondo" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(0, 0.64, -2.6)
+mesh = SubResource("m_pared_a")
+
+[node name="ParedLado" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-2.6, 0.64, 0)
+mesh = SubResource("m_pared_b")
+
+[node name="AzulejoFondo" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(0, 0.3, -2.6)
+mesh = SubResource("m_azul_a")
+
+[node name="AzulejoLado" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-2.6, 0.3, 0)
+mesh = SubResource("m_azul_b")
+
+[node name="Mesa" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(0, -0.08, 0)
+mesh = SubResource("m_tabla")
+
+[node name="PataMesa1" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-1.6, -0.56, -1.1)
+mesh = SubResource("m_pata")
+
+[node name="PataMesa2" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(1.6, -0.56, -1.1)
+mesh = SubResource("m_pata")
+
+[node name="PataMesa3" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-1.6, -0.56, 1.1)
+mesh = SubResource("m_pata")
+
+[node name="PataMesa4" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(1.6, -0.56, 1.1)
+mesh = SubResource("m_pata")
+
+[node name="Michi" parent="." instance=ExtResource("2")]
+position = Vector3(-0.6, 0, -0.45)
+rotation = Vector3(0, 0.6, 0)
+
+[node name="Plato" type="Node3D" parent="."]
+position = Vector3(1.15, 0, -0.2)
+
+[node name="Barro" type="MeshInstance3D" parent="Plato"]
+position = Vector3(0, 0.05, 0)
+mesh = SubResource("m_plato")
+
+[node name="Pila" type="Node3D" parent="Plato"]
+position = Vector3(0, 0.12, 0)
+
+[node name="Interfaz" type="CanvasLayer" parent="."]
+
+[node name="Caja" type="VBoxContainer" parent="Interfaz"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 24.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Contador" type="Label" parent="Interfaz/Caja"]
+unique_name_in_owner = true
+text = "0 tortillas"
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.36, 0.18, 0.1, 1)
+theme_override_colors/font_outline_color = Color(1, 0.97, 0.9, 1)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 56
+
+[node name="Progreso" type="ProgressBar" parent="Interfaz/Caja"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 24)
+size_flags_horizontal = 4
+mouse_filter = 2
+show_percentage = false
+theme_override_styles/background = SubResource("barra_fondo")
+theme_override_styles/fill = SubResource("barra_llena")
+
+[node name="Ayuda" type="Label" parent="Interfaz/Caja"]
+text = "Haz clic en el michi para que amase"
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.36, 0.18, 0.1, 1)
+theme_override_font_sizes/font_size = 20
