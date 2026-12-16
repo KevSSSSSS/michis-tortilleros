@@ -189,6 +189,7 @@ material_override = SubResource("mat_masa")
 
 [node name="Harina" type="CPUParticles3D" parent="Masa"]
 emitting = false
+local_coords = true
 amount = 14
 lifetime = 0.55
 one_shot = true
@@ -205,7 +206,6 @@ scale_amount_min = 0.4
 scale_amount_curve = SubResource("encoge")
 
 [node name="Solido" type="StaticBody3D" parent="."]
-input_ray_pickable = false
 
 [node name="Cuerpo" type="CollisionShape3D" parent="Solido"]
 position = Vector3(0, 0.85, 0)
@@ -216,6 +216,9 @@ position = Vector3(0, 0.16, 1)
 shape = SubResource("f_bola")
 
 [node name="AreaClic" type="Area3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
 
 [node name="Michi" type="CollisionShape3D" parent="AreaClic"]
 position = Vector3(0, 0.9, 0.05)
@@ -225,5 +228,6 @@ shape = SubResource("f_michi")
 position = Vector3(0, 0.1, 1)
 shape = SubResource("f_masa")
 
-[node name="Sonido" type="Node" parent="."]
+[node name="Sonido" type="Node3D" parent="."]
+position = Vector3(0, 0.7, 0.4)
 script = ExtResource("gsonido")

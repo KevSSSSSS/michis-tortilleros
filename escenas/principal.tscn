@@ -6,92 +6,361 @@
 
 [ext_resource type="PackedScene" path="res://escenas/tortilla.tscn" id="3"]
 
-[sub_resource type="StandardMaterial3D" id="piso"]
-albedo_color = Color(0.72, 0.36, 0.24, 1)
+[ext_resource type="Script" path="res://scripts/jugador.gd" id="jug"]
+
+[ext_resource type="Shader" path="res://shaders/azulejo.gdshader" id="azulejo"]
+
+[ext_resource type="Shader" path="res://shaders/papel_picado.gdshader" id="papel"]
+
+[sub_resource type="StandardMaterial3D" id="madera"]
+albedo_color = Color(0.5, 0.29, 0.16, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="madera_clara"]
+albedo_color = Color(0.7, 0.46, 0.26, 1)
 roughness = 0.9
 
 [sub_resource type="StandardMaterial3D" id="pared"]
-albedo_color = Color(0.98, 0.83, 0.55, 1)
+albedo_color = Color(0.98, 0.82, 0.56, 1)
 roughness = 0.9
 
-[sub_resource type="StandardMaterial3D" id="azulejo"]
-albedo_color = Color(0.16, 0.42, 0.68, 1)
-roughness = 0.4
-
-[sub_resource type="StandardMaterial3D" id="madera"]
-albedo_color = Color(0.52, 0.3, 0.17, 1)
+[sub_resource type="StandardMaterial3D" id="cal"]
+albedo_color = Color(0.98, 0.94, 0.86, 1)
 roughness = 0.9
 
 [sub_resource type="StandardMaterial3D" id="barro"]
-albedo_color = Color(0.66, 0.29, 0.17, 1)
+albedo_color = Color(0.68, 0.3, 0.17, 1)
 roughness = 0.6
 
-[sub_resource type="BoxMesh" id="m_piso"]
-material = SubResource("piso")
-size = Vector3(5, 0.2, 5)
+[sub_resource type="StandardMaterial3D" id="hierro"]
+albedo_color = Color(0.09, 0.08, 0.08, 1)
+roughness = 0.45
 
-[sub_resource type="BoxMesh" id="m_pared_a"]
-material = SubResource("pared")
-size = Vector3(5, 3.6, 0.2)
+[sub_resource type="StandardMaterial3D" id="azul"]
+albedo_color = Color(0.13, 0.38, 0.6, 1)
+roughness = 0.6
 
-[sub_resource type="BoxMesh" id="m_pared_b"]
-material = SubResource("pared")
-size = Vector3(0.2, 3.6, 5)
+[sub_resource type="ShaderMaterial" id="talavera"]
+shader = ExtResource("azulejo")
 
-[sub_resource type="BoxMesh" id="m_azul_a"]
-material = SubResource("azulejo")
-size = Vector3(5.02, 0.45, 0.24)
+[sub_resource type="ShaderMaterial" id="piso"]
+shader = ExtResource("azulejo")
+shader_parameter/lado = 0.42
+shader_parameter/fondo = Color(0.72, 0.36, 0.22, 1)
+shader_parameter/junta = Color(0.5, 0.27, 0.18, 1)
+shader_parameter/flor = 0.0
+shader_parameter/brillo = 0.7
 
-[sub_resource type="BoxMesh" id="m_azul_b"]
-material = SubResource("azulejo")
-size = Vector3(0.24, 0.45, 5.02)
+[sub_resource type="BoxMesh" id="b_6p4_0p2_5p6"]
+size = Vector3(6.4, 0.2, 5.6)
 
-[sub_resource type="BoxMesh" id="m_tabla"]
-material = SubResource("madera")
-size = Vector3(3.6, 0.16, 2.6)
+[sub_resource type="BoxShape3D" id="fb_6p4_0p2_5p6"]
+size = Vector3(6.4, 0.2, 5.6)
 
-[sub_resource type="BoxMesh" id="m_pata"]
-material = SubResource("madera")
-size = Vector3(0.18, 0.8, 0.18)
+[sub_resource type="BoxMesh" id="b_6p4_1p28_0p2"]
+size = Vector3(6.4, 1.28, 0.2)
 
-[sub_resource type="CylinderMesh" id="m_plato"]
-material = SubResource("barro")
-top_radius = 0.52
-bottom_radius = 0.36
-height = 0.1
+[sub_resource type="BoxShape3D" id="fb_6p4_1p28_0p2"]
+size = Vector3(6.4, 1.28, 0.2)
+
+[sub_resource type="BoxMesh" id="b_6p4_0p52_0p2"]
+size = Vector3(6.4, 0.52, 0.2)
+
+[sub_resource type="BoxShape3D" id="fb_6p4_0p52_0p2"]
+size = Vector3(6.4, 0.52, 0.2)
+
+[sub_resource type="BoxMesh" id="b_3p05_1_0p2"]
+size = Vector3(3.05, 1, 0.2)
+
+[sub_resource type="BoxShape3D" id="fb_3p05_1_0p2"]
+size = Vector3(3.05, 1, 0.2)
+
+[sub_resource type="BoxMesh" id="b_1p65_1_0p2"]
+size = Vector3(1.65, 1, 0.2)
+
+[sub_resource type="BoxShape3D" id="fb_1p65_1_0p2"]
+size = Vector3(1.65, 1, 0.2)
+
+[sub_resource type="BoxMesh" id="b_1p82_0p07_0p12"]
+size = Vector3(1.82, 0.07, 0.12)
+
+[sub_resource type="BoxMesh" id="b_1p9_0p06_0p2"]
+size = Vector3(1.9, 0.06, 0.2)
+
+[sub_resource type="BoxMesh" id="b_0p07_1_0p12"]
+size = Vector3(0.07, 1, 0.12)
+
+[sub_resource type="BoxMesh" id="b_0p045_1_0p05"]
+size = Vector3(0.045, 1, 0.05)
+
+[sub_resource type="BoxMesh" id="b_1p7_0p045_0p05"]
+size = Vector3(1.7, 0.045, 0.05)
+
+[sub_resource type="BoxShape3D" id="f_ventana"]
+size = Vector3(1.7, 1, 0.2)
+
+[sub_resource type="BoxMesh" id="b_6p4_2p8_0p2"]
+size = Vector3(6.4, 2.8, 0.2)
+
+[sub_resource type="BoxShape3D" id="fb_6p4_2p8_0p2"]
+size = Vector3(6.4, 2.8, 0.2)
+
+[sub_resource type="BoxMesh" id="b_0p2_2p8_5p2"]
+size = Vector3(0.2, 2.8, 5.2)
+
+[sub_resource type="BoxShape3D" id="fb_0p2_2p8_5p2"]
+size = Vector3(0.2, 2.8, 5.2)
+
+[sub_resource type="BoxMesh" id="b_6_0p9_0p02"]
+size = Vector3(6, 0.9, 0.02)
+
+[sub_resource type="BoxMesh" id="b_0p02_0p9_5p2"]
+size = Vector3(0.02, 0.9, 5.2)
+
+[sub_resource type="BoxMesh" id="b_6_0p84_0p6"]
+size = Vector3(6, 0.84, 0.6)
+
+[sub_resource type="BoxShape3D" id="fb_6_0p84_0p6"]
+size = Vector3(6, 0.84, 0.6)
+
+[sub_resource type="BoxMesh" id="b_6_0p05_0p66"]
+size = Vector3(6, 0.05, 0.66)
+
+[sub_resource type="BoxShape3D" id="fb_6_0p05_0p66"]
+size = Vector3(6, 0.05, 0.66)
+
+[sub_resource type="BoxMesh" id="b_6_0p38_0p02"]
+size = Vector3(6, 0.38, 0.02)
+
+[sub_resource type="CylinderMesh" id="c_0p25_0p29_0p08"]
+top_radius = 0.25
+bottom_radius = 0.29
+height = 0.08
+radial_segments = 32
+
+[sub_resource type="CylinderShape3D" id="fc_0p25_0p29_0p08"]
+radius = 0.29
+height = 0.08
+
+[sub_resource type="CylinderMesh" id="c_0p27_0p24_0p025"]
+top_radius = 0.27
+bottom_radius = 0.24
+height = 0.025
+radial_segments = 32
+
+[sub_resource type="CylinderShape3D" id="fc_0p27_0p24_0p025"]
+radius = 0.27
+height = 0.025
+
+[sub_resource type="BoxMesh" id="b_1p9_0p06_1p1"]
+size = Vector3(1.9, 0.06, 1.1)
+
+[sub_resource type="BoxShape3D" id="fb_1p9_0p06_1p1"]
+size = Vector3(1.9, 0.06, 1.1)
+
+[sub_resource type="BoxMesh" id="b_0p08_0p79_0p08"]
+size = Vector3(0.08, 0.79, 0.08)
+
+[sub_resource type="BoxShape3D" id="fb_0p08_0p79_0p08"]
+size = Vector3(0.08, 0.79, 0.08)
+
+[sub_resource type="BoxMesh" id="b_6_0p14_0p14"]
+size = Vector3(6, 0.14, 0.14)
+
+[sub_resource type="BoxMesh" id="b_0p32_0p04_1p9"]
+size = Vector3(0.32, 0.04, 1.9)
+
+[sub_resource type="BoxShape3D" id="fb_0p32_0p04_1p9"]
+size = Vector3(0.32, 0.04, 1.9)
+
+[sub_resource type="CylinderMesh" id="c_0p1_0p07_0p22"]
+top_radius = 0.1
+bottom_radius = 0.06999999999999999
+height = 0.22
+radial_segments = 32
+
+[sub_resource type="CylinderMesh" id="c_0p12_0p084_0p16"]
+top_radius = 0.12
+bottom_radius = 0.08399999999999999
+height = 0.16
+radial_segments = 32
+
+[sub_resource type="CylinderMesh" id="c_0p08_0p056_0p26"]
+top_radius = 0.08
+bottom_radius = 0.055999999999999994
+height = 0.26
+radial_segments = 32
+
+[sub_resource type="CylinderMesh" id="c_0p11_0p077_0p14"]
+top_radius = 0.11
+bottom_radius = 0.077
+height = 0.14
+radial_segments = 32
+
+[sub_resource type="CylinderMesh" id="c_0p07_0p049_0p2"]
+top_radius = 0.07
+bottom_radius = 0.049
+height = 0.2
+radial_segments = 32
+
+[sub_resource type="BoxMesh" id="b_0p06_2p04_0p95"]
+size = Vector3(0.06, 2.04, 0.95)
+
+[sub_resource type="BoxMesh" id="b_0p1_2p1_0p1"]
+size = Vector3(0.1, 2.1, 0.1)
+
+[sub_resource type="BoxMesh" id="b_0p1_0p1_1p14"]
+size = Vector3(0.1, 0.1, 1.14)
+
+[sub_resource type="SphereMesh" id="perilla"]
+radius = 0.035
+height = 0.07
+
+[sub_resource type="StandardMaterial3D" id="laton"]
+albedo_color = Color(0.85, 0.62, 0.25, 1)
+roughness = 0.3
+metallic = 0.7
+
+[sub_resource type="StandardMaterial3D" id="yute"]
+albedo_color = Color(0.8, 0.68, 0.46, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="c_0p2_0p26_0p6"]
+top_radius = 0.2
+bottom_radius = 0.26
+height = 0.6
+radial_segments = 32
+
+[sub_resource type="CylinderShape3D" id="fc_0p2_0p26_0p6"]
+radius = 0.26
+height = 0.6
+
+[sub_resource type="StandardMaterial3D" id="maiz"]
+albedo_color = Color(0.96, 0.76, 0.25, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="c_0p17_0p19_0p04"]
+top_radius = 0.17
+bottom_radius = 0.19
+height = 0.04
+radial_segments = 32
+
+[sub_resource type="BoxMesh" id="b_0p9_0p4_0p75"]
+size = Vector3(0.9, 0.4, 0.75)
+
+[sub_resource type="BoxShape3D" id="fb_0p9_0p4_0p75"]
+size = Vector3(0.9, 0.4, 0.75)
+
+[sub_resource type="StandardMaterial3D" id="tapete"]
+albedo_color = Color(0.74, 0.18, 0.22, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="b_1p5_0p008_0p9"]
+size = Vector3(1.5, 0.008, 0.9)
+
+[sub_resource type="StandardMaterial3D" id="tapete2"]
+albedo_color = Color(0.95, 0.68, 0.25, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="b_1p2_0p009_0p62"]
+size = Vector3(1.2, 0.009, 0.62)
+
+[sub_resource type="StandardMaterial3D" id="tapete3"]
+albedo_color = Color(0.1, 0.45, 0.45, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="b_1_0p01_0p42"]
+size = Vector3(1, 0.01, 0.42)
+
+[sub_resource type="QuadMesh" id="hoja"]
+size = Vector2(0.34, 0.27)
+subdivide_depth = 5
+
+[sub_resource type="ShaderMaterial" id="papel"]
+shader = ExtResource("papel")
+
+[sub_resource type="CylinderMesh" id="c_0p23_0p16_0p03"]
+top_radius = 0.23
+bottom_radius = 0.16
+height = 0.03
+radial_segments = 32
+
+[sub_resource type="CylinderShape3D" id="f_plato"]
+radius = 0.22
+height = 0.03
 
 [sub_resource type="Environment" id="ambiente"]
 background_mode = 1
-background_color = Color(0.99, 0.91, 0.78, 1)
+background_color = Color(0.62, 0.84, 0.96, 1)
 ambient_light_source = 2
-ambient_light_color = Color(1, 0.9, 0.8, 1)
-ambient_light_energy = 0.45
+ambient_light_color = Color(1, 0.88, 0.76, 1)
+ambient_light_energy = 0.55
 tonemap_mode = 2
 ssao_enabled = true
+ssao_radius = 0.5
+ssao_intensity = 1.6
+glow_enabled = true
+glow_intensity = 0.35
+glow_hdr_threshold = 1.1
+
+[sub_resource type="StandardMaterial3D" id="guia"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.45, 0.9, 0.4, 0.55)
+resource_local_to_scene = true
+
+[sub_resource type="SphereMesh" id="foco"]
+radius = 0.06
+height = 0.12
+
+[sub_resource type="StandardMaterial3D" id="luz"]
+shading_mode = 0
+albedo_color = Color(1, 0.9, 0.7, 1)
+
+[sub_resource type="CylinderMesh" id="cable"]
+top_radius = 0.006
+bottom_radius = 0.006
+height = 0.5
+
+[sub_resource type="CapsuleShape3D" id="f_jug"]
+radius = 0.24
+height = 1.7
+
+[sub_resource type="CylinderMesh" id="g_michi"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 0.03
+
+[sub_resource type="CylinderMesh" id="g_masa"]
+top_radius = 0.42
+bottom_radius = 0.42
+height = 0.03
 
 [sub_resource type="StyleBoxFlat" id="barra_fondo"]
-bg_color = Color(0.36, 0.2, 0.12, 0.3)
+bg_color = Color(0.25, 0.12, 0.07, 0.55)
 corner_radius_top_left = 12
 corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
 [sub_resource type="StyleBoxFlat" id="barra_llena"]
-bg_color = Color(0.91, 0.45, 0.16, 1)
+bg_color = Color(0.96, 0.55, 0.18, 1)
 corner_radius_top_left = 12
 corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
-[sub_resource type="BoxShape3D" id="f_mesa"]
-size = Vector3(3.6, 0.16, 2.6)
-
-[sub_resource type="BoxShape3D" id="f_piso"]
-size = Vector3(5, 0.2, 5)
-
-[sub_resource type="CylinderShape3D" id="f_plato"]
-radius = 0.5
-height = 0.1
+[sub_resource type="StyleBoxFlat" id="mira"]
+bg_color = Color(1, 0.97, 0.9, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3, 0.14, 0.07, 0.8)
 
 [node name="Principal" type="Node3D"]
 script = ExtResource("1")
@@ -101,122 +370,694 @@ escena_tortilla = ExtResource("3")
 environment = SubResource("ambiente")
 
 [node name="Sol" type="DirectionalLight3D" parent="."]
-rotation = Vector3(-0.95, 0.35, 0)
-light_color = Color(1, 0.93, 0.82, 1)
-light_energy = 0.85
+rotation = Vector3(-0.670608, 2.8563, 0)
+light_color = Color(1, 0.92, 0.76, 1)
+light_energy = 1.7
 shadow_enabled = true
-shadow_normal_bias = 3.0
-shadow_blur = 1.5
-directional_shadow_max_distance = 40.0
+shadow_blur = 1.4
+directional_shadow_mode = 0
+directional_shadow_max_distance = 14.0
 
-[node name="Camara" type="Camera3D" parent="."]
-position = Vector3(10, 9.05, 10)
-rotation = Vector3(-0.5236, 0.7854, 0)
-projection = 1
-size = 4.7
-far = 60.0
-current = true
+[node name="Lampara" type="OmniLight3D" parent="."]
+position = Vector3(0, 2.15, 0.55)
+light_color = Color(1, 0.84, 0.62, 1)
+light_energy = 1.0
+light_size = 0.08
+shadow_enabled = true
+omni_range = 6.0
 
 [node name="Cocina" type="Node3D" parent="."]
 
 [node name="Piso" type="MeshInstance3D" parent="Cocina"]
-position = Vector3(0, -1.06, 0)
-mesh = SubResource("m_piso")
+position = Vector3(0, -0.1, 0)
+mesh = SubResource("b_6p4_0p2_5p6")
+material_override = SubResource("piso")
 
-[node name="ParedFondo" type="MeshInstance3D" parent="Cocina"]
-position = Vector3(0, 0.64, -2.6)
-mesh = SubResource("m_pared_a")
+[node name="Techo" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(0, 2.9, 0)
+mesh = SubResource("b_6p4_0p2_5p6")
+material_override = SubResource("cal")
 
-[node name="ParedLado" type="MeshInstance3D" parent="Cocina"]
-position = Vector3(-2.6, 0.64, 0)
-mesh = SubResource("m_pared_b")
+[node name="FondoAbajo" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(0, 0.64, -2.7)
+mesh = SubResource("b_6p4_1p28_0p2")
+material_override = SubResource("pared")
 
-[node name="AzulejoFondo" type="MeshInstance3D" parent="Cocina"]
-position = Vector3(0, 0.3, -2.6)
-mesh = SubResource("m_azul_a")
+[node name="FondoArriba" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(0, 2.54, -2.7)
+mesh = SubResource("b_6p4_0p52_0p2")
+material_override = SubResource("pared")
 
-[node name="AzulejoLado" type="MeshInstance3D" parent="Cocina"]
-position = Vector3(-2.6, 0.3, 0)
-mesh = SubResource("m_azul_b")
+[node name="FondoIzq" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-1.675, 1.78, -2.7)
+mesh = SubResource("b_3p05_1_0p2")
+material_override = SubResource("pared")
+
+[node name="FondoDer" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(2.375, 1.78, -2.7)
+mesh = SubResource("b_1p65_1_0p2")
+material_override = SubResource("pared")
+
+[node name="MarcoArriba" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(0.7, 2.28, -2.62)
+mesh = SubResource("b_1p82_0p07_0p12")
+material_override = SubResource("azul")
+
+[node name="MarcoAbajo" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(0.7, 1.28, -2.6)
+mesh = SubResource("b_1p9_0p06_0p2")
+material_override = SubResource("azul")
+
+[node name="MarcoIzq" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-0.15, 1.78, -2.62)
+mesh = SubResource("b_0p07_1_0p12")
+material_override = SubResource("azul")
+
+[node name="MarcoDer" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(1.55, 1.78, -2.62)
+mesh = SubResource("b_0p07_1_0p12")
+material_override = SubResource("azul")
+
+[node name="Cruz" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(0.7, 1.78, -2.7)
+mesh = SubResource("b_0p045_1_0p05")
+material_override = SubResource("azul")
+
+[node name="CruzH" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(0.7, 1.78, -2.7)
+mesh = SubResource("b_1p7_0p045_0p05")
+material_override = SubResource("azul")
+
+[node name="Frente" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(0, 1.4, 2.7)
+mesh = SubResource("b_6p4_2p8_0p2")
+material_override = SubResource("pared")
+
+[node name="Izquierda" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-3.1, 1.4, 0)
+mesh = SubResource("b_0p2_2p8_5p2")
+material_override = SubResource("pared")
+
+[node name="Derecha" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(3.1, 1.4, 0)
+mesh = SubResource("b_0p2_2p8_5p2")
+material_override = SubResource("pared")
+
+[node name="Zoclo1" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(0, 0.45, 2.595)
+mesh = SubResource("b_6_0p9_0p02")
+material_override = SubResource("azul")
+
+[node name="Zoclo2" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-2.995, 0.45, 0)
+mesh = SubResource("b_0p02_0p9_5p2")
+material_override = SubResource("azul")
+
+[node name="Zoclo3" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(2.995, 0.45, 0)
+mesh = SubResource("b_0p02_0p9_5p2")
+material_override = SubResource("azul")
+
+[node name="Barra" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(0, 0.42, -2.29)
+mesh = SubResource("b_6_0p84_0p6")
+material_override = SubResource("talavera")
+
+[node name="BarraCubierta" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(0, 0.865, -2.28)
+mesh = SubResource("b_6_0p05_0p66")
+material_override = SubResource("madera_clara")
+
+[node name="Salpicadero" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(0, 1.08, -2.59)
+mesh = SubResource("b_6_0p38_0p02")
+material_override = SubResource("talavera")
+
+[node name="Hornilla" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-2.1, 0.93, -2.27)
+mesh = SubResource("c_0p25_0p29_0p08")
+material_override = SubResource("barro")
+
+[node name="Comal" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-2.1, 0.98, -2.27)
+mesh = SubResource("c_0p27_0p24_0p025")
+material_override = SubResource("hierro")
 
 [node name="Mesa" type="MeshInstance3D" parent="Cocina"]
-position = Vector3(0, -0.08, 0)
-mesh = SubResource("m_tabla")
+position = Vector3(0, 0.82, 0.1)
+mesh = SubResource("b_1p9_0p06_1p1")
+material_override = SubResource("madera")
 
 [node name="PataMesa1" type="MeshInstance3D" parent="Cocina"]
-position = Vector3(-1.6, -0.56, -1.1)
-mesh = SubResource("m_pata")
+position = Vector3(-0.85, 0.395, -0.35)
+mesh = SubResource("b_0p08_0p79_0p08")
+material_override = SubResource("madera")
 
 [node name="PataMesa2" type="MeshInstance3D" parent="Cocina"]
-position = Vector3(1.6, -0.56, -1.1)
-mesh = SubResource("m_pata")
+position = Vector3(0.85, 0.395, -0.35)
+mesh = SubResource("b_0p08_0p79_0p08")
+material_override = SubResource("madera")
 
 [node name="PataMesa3" type="MeshInstance3D" parent="Cocina"]
-position = Vector3(-1.6, -0.56, 1.1)
-mesh = SubResource("m_pata")
+position = Vector3(-0.85, 0.395, 0.55)
+mesh = SubResource("b_0p08_0p79_0p08")
+material_override = SubResource("madera")
 
 [node name="PataMesa4" type="MeshInstance3D" parent="Cocina"]
-position = Vector3(1.6, -0.56, 1.1)
-mesh = SubResource("m_pata")
+position = Vector3(0.85, 0.395, 0.55)
+mesh = SubResource("b_0p08_0p79_0p08")
+material_override = SubResource("madera")
+
+[node name="Viga1" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(0, 2.73, -1.8)
+mesh = SubResource("b_6_0p14_0p14")
+material_override = SubResource("madera")
+
+[node name="Viga2" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(0, 2.73, -0.6)
+mesh = SubResource("b_6_0p14_0p14")
+material_override = SubResource("madera")
+
+[node name="Viga3" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(0, 2.73, 0.6)
+mesh = SubResource("b_6_0p14_0p14")
+material_override = SubResource("madera")
+
+[node name="Viga4" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(0, 2.73, 1.8)
+mesh = SubResource("b_6_0p14_0p14")
+material_override = SubResource("madera")
+
+[node name="Repisa" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(2.84, 1.5, 0.2)
+mesh = SubResource("b_0p32_0p04_1p9")
+material_override = SubResource("madera_clara")
+
+[node name="Cazuela1" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(2.83, 1.63, -0.5)
+mesh = SubResource("c_0p1_0p07_0p22")
+material_override = SubResource("barro")
+
+[node name="Cazuela2" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(2.83, 1.6, -0.1)
+mesh = SubResource("c_0p12_0p084_0p16")
+material_override = SubResource("azul")
+
+[node name="Cazuela3" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(2.83, 1.65, 0.3)
+mesh = SubResource("c_0p08_0p056_0p26")
+material_override = SubResource("barro")
+
+[node name="Cazuela4" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(2.83, 1.59, 0.65)
+mesh = SubResource("c_0p11_0p077_0p14")
+material_override = SubResource("cal")
+
+[node name="Cazuela5" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(2.83, 1.62, 0.95)
+mesh = SubResource("c_0p07_0p049_0p2")
+material_override = SubResource("azul")
+
+[node name="Puerta" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-2.97, 1.02, 0.9)
+mesh = SubResource("b_0p06_2p04_0p95")
+material_override = SubResource("azul")
+
+[node name="PuertaMarcoA" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-2.96, 1.05, 0.38)
+mesh = SubResource("b_0p1_2p1_0p1")
+material_override = SubResource("madera")
+
+[node name="PuertaMarcoB" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-2.96, 1.05, 1.42)
+mesh = SubResource("b_0p1_2p1_0p1")
+material_override = SubResource("madera")
+
+[node name="PuertaMarcoC" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-2.96, 2.1, 0.9)
+mesh = SubResource("b_0p1_0p1_1p14")
+material_override = SubResource("madera")
+
+[node name="Perilla" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-2.91, 1, 1.27)
+mesh = SubResource("perilla")
+material_override = SubResource("laton")
+
+[node name="Costal" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(2.55, 0.3, 2.15)
+mesh = SubResource("c_0p2_0p26_0p6")
+material_override = SubResource("yute")
+
+[node name="Maiz" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(2.55, 0.61, 2.15)
+mesh = SubResource("c_0p17_0p19_0p04")
+material_override = SubResource("maiz")
+
+[node name="Huacal" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-2.4, 0.2, 2.1)
+mesh = SubResource("b_0p9_0p4_0p75")
+material_override = SubResource("madera_clara")
+
+[node name="Tapete" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(0, 0.004, 1.45)
+mesh = SubResource("b_1p5_0p008_0p9")
+material_override = SubResource("tapete")
+
+[node name="TapeteFranja" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(0, 0.005, 1.45)
+mesh = SubResource("b_1p2_0p009_0p62")
+material_override = SubResource("tapete2")
+
+[node name="TapeteCentro" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(0, 0.006, 1.45)
+mesh = SubResource("b_1_0p01_0p42")
+material_override = SubResource("tapete3")
+
+[node name="Papel1_1" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-2.6, 2.498, -0.6)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.91, 0.17, 0.45, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="Papel1_2" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-2.2, 2.459, -0.6)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.98, 0.7, 0.12, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="Papel1_3" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-1.8, 2.426, -0.6)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.1, 0.62, 0.58, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="Papel1_4" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-1.4, 2.4, -0.6)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.48, 0.24, 0.66, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="Papel1_5" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-1, 2.38, -0.6)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.95, 0.42, 0.13, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="Papel1_6" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-0.6, 2.367, -0.6)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.18, 0.55, 0.85, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="Papel1_7" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-0.2, 2.361, -0.6)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.91, 0.17, 0.45, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="Papel1_8" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(0.2, 2.361, -0.6)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.98, 0.7, 0.12, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="Papel1_9" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(0.6, 2.367, -0.6)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.1, 0.62, 0.58, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="Papel1_10" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(1, 2.38, -0.6)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.48, 0.24, 0.66, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="Papel1_11" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(1.4, 2.4, -0.6)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.95, 0.42, 0.13, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="Papel1_12" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(1.8, 2.426, -0.6)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.18, 0.55, 0.85, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="Papel1_13" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(2.2, 2.459, -0.6)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.91, 0.17, 0.45, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="Papel1_14" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(2.6, 2.498, -0.6)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.98, 0.7, 0.12, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="Papel2_1" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-2.6, 2.498, 1.2)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.1, 0.62, 0.58, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="Papel2_2" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-2.2, 2.459, 1.2)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.48, 0.24, 0.66, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="Papel2_3" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-1.8, 2.426, 1.2)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.95, 0.42, 0.13, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="Papel2_4" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-1.4, 2.4, 1.2)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.18, 0.55, 0.85, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="Papel2_5" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-1, 2.38, 1.2)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.91, 0.17, 0.45, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="Papel2_6" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-0.6, 2.367, 1.2)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.98, 0.7, 0.12, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="Papel2_7" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(-0.2, 2.361, 1.2)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.1, 0.62, 0.58, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="Papel2_8" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(0.2, 2.361, 1.2)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.48, 0.24, 0.66, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="Papel2_9" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(0.6, 2.367, 1.2)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.95, 0.42, 0.13, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="Papel2_10" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(1, 2.38, 1.2)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.18, 0.55, 0.85, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="Papel2_11" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(1.4, 2.4, 1.2)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.91, 0.17, 0.45, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="Papel2_12" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(1.8, 2.426, 1.2)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.98, 0.7, 0.12, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="Papel2_13" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(2.2, 2.459, 1.2)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.1, 0.62, 0.58, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="Papel2_14" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(2.6, 2.498, 1.2)
+cast_shadow = 0
+instance_shader_parameters/color = Color(0.48, 0.24, 0.66, 1)
+mesh = SubResource("hoja")
+material_override = SubResource("papel")
+
+[node name="Foco" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(0, 2.22, 0.55)
+cast_shadow = 0
+mesh = SubResource("foco")
+material_override = SubResource("luz")
+
+[node name="Cable" type="MeshInstance3D" parent="Cocina"]
+position = Vector3(0, 2.5, 0.55)
+cast_shadow = 0
+mesh = SubResource("cable")
+material_override = SubResource("hierro")
 
 [node name="Michi" parent="." instance=ExtResource("2")]
-position = Vector3(-0.6, 0, -0.45)
-rotation = Vector3(0, 0.6, 0)
+position = Vector3(-0.35, 0.85, -0.2)
+rotation = Vector3(0, 0.12, 0)
+scale = Vector3(0.45, 0.45, 0.45)
 
 [node name="Plato" type="Node3D" parent="."]
-position = Vector3(1.15, 0, -0.2)
+position = Vector3(0.6, 0.85, 0)
 
 [node name="Barro" type="MeshInstance3D" parent="Plato"]
-position = Vector3(0, 0.05, 0)
-mesh = SubResource("m_plato")
+position = Vector3(0, 0.015, 0)
+mesh = SubResource("c_0p23_0p16_0p03")
+material_override = SubResource("barro")
 
 [node name="Pila" type="Node3D" parent="Plato"]
-position = Vector3(0, 0.12, 0)
+position = Vector3(0, 0.041, 0)
 
 [node name="Solidos" type="StaticBody3D" parent="."]
-input_ray_pickable = false
-
-[node name="Mesa" type="CollisionShape3D" parent="Solidos"]
-position = Vector3(0, -0.08, 0)
-shape = SubResource("f_mesa")
 
 [node name="Piso" type="CollisionShape3D" parent="Solidos"]
-position = Vector3(0, -1.06, 0)
-shape = SubResource("f_piso")
+position = Vector3(0, -0.1, 0)
+shape = SubResource("fb_6p4_0p2_5p6")
+
+[node name="Techo" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(0, 2.9, 0)
+shape = SubResource("fb_6p4_0p2_5p6")
+
+[node name="FondoAbajo" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(0, 0.64, -2.7)
+shape = SubResource("fb_6p4_1p28_0p2")
+
+[node name="FondoArriba" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(0, 2.54, -2.7)
+shape = SubResource("fb_6p4_0p52_0p2")
+
+[node name="FondoIzq" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-1.675, 1.78, -2.7)
+shape = SubResource("fb_3p05_1_0p2")
+
+[node name="FondoDer" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(2.375, 1.78, -2.7)
+shape = SubResource("fb_1p65_1_0p2")
+
+[node name="Ventana" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(0.7, 1.78, -2.7)
+shape = SubResource("f_ventana")
+
+[node name="Frente" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(0, 1.4, 2.7)
+shape = SubResource("fb_6p4_2p8_0p2")
+
+[node name="Izquierda" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-3.1, 1.4, 0)
+shape = SubResource("fb_0p2_2p8_5p2")
+
+[node name="Derecha" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(3.1, 1.4, 0)
+shape = SubResource("fb_0p2_2p8_5p2")
+
+[node name="Barra" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(0, 0.42, -2.29)
+shape = SubResource("fb_6_0p84_0p6")
+
+[node name="BarraCubierta" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(0, 0.865, -2.28)
+shape = SubResource("fb_6_0p05_0p66")
+
+[node name="Hornilla" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-2.1, 0.93, -2.27)
+shape = SubResource("fc_0p25_0p29_0p08")
+
+[node name="Comal" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-2.1, 0.98, -2.27)
+shape = SubResource("fc_0p27_0p24_0p025")
+
+[node name="Mesa" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(0, 0.82, 0.1)
+shape = SubResource("fb_1p9_0p06_1p1")
+
+[node name="PataMesa1" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-0.85, 0.395, -0.35)
+shape = SubResource("fb_0p08_0p79_0p08")
+
+[node name="PataMesa2" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(0.85, 0.395, -0.35)
+shape = SubResource("fb_0p08_0p79_0p08")
+
+[node name="PataMesa3" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-0.85, 0.395, 0.55)
+shape = SubResource("fb_0p08_0p79_0p08")
+
+[node name="PataMesa4" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(0.85, 0.395, 0.55)
+shape = SubResource("fb_0p08_0p79_0p08")
+
+[node name="Repisa" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(2.84, 1.5, 0.2)
+shape = SubResource("fb_0p32_0p04_1p9")
+
+[node name="Costal" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(2.55, 0.3, 2.15)
+shape = SubResource("fc_0p2_0p26_0p6")
+
+[node name="Huacal" type="CollisionShape3D" parent="Solidos"]
+position = Vector3(-2.4, 0.2, 2.1)
+shape = SubResource("fb_0p9_0p4_0p75")
 
 [node name="Plato" type="CollisionShape3D" parent="Solidos"]
-position = Vector3(1.15, 0.05, -0.2)
+position = Vector3(0.6, 0.865, 0)
 shape = SubResource("f_plato")
+
+[node name="Jugador" type="CharacterBody3D" parent="."]
+position = Vector3(0, 0, 1.75)
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("jug")
+
+[node name="Forma" type="CollisionShape3D" parent="Jugador"]
+position = Vector3(0, 0.85, 0)
+shape = SubResource("f_jug")
+
+[node name="Camara" type="Camera3D" parent="Jugador"]
+position = Vector3(0, 1.6, 0)
+rotation = Vector3(-0.3, 0, 0)
+current = true
+fov = 68.0
+near = 0.03
+far = 40.0
+
+[node name="Guia" type="Node3D" parent="Jugador"]
+visible = false
+
+[node name="Michi" type="MeshInstance3D" parent="Jugador/Guia"]
+position = Vector3(0, 0.03, 0)
+cast_shadow = 0
+mesh = SubResource("g_michi")
+material_override = SubResource("guia")
+
+[node name="Masa" type="MeshInstance3D" parent="Jugador/Guia"]
+position = Vector3(0, 0.03, 1)
+cast_shadow = 0
+mesh = SubResource("g_masa")
+material_override = SubResource("guia")
 
 [node name="Interfaz" type="CanvasLayer" parent="."]
 
 [node name="Caja" type="VBoxContainer" parent="Interfaz"]
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = 24.0
+offset_top = 20.0
+grow_horizontal = 2
 mouse_filter = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
 [node name="Contador" type="Label" parent="Interfaz/Caja"]
 unique_name_in_owner = true
 text = "0 tortillas"
 horizontal_alignment = 1
-theme_override_colors/font_color = Color(0.36, 0.18, 0.1, 1)
-theme_override_colors/font_outline_color = Color(1, 0.97, 0.9, 1)
-theme_override_constants/outline_size = 12
-theme_override_font_sizes/font_size = 56
+theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
+theme_override_colors/font_outline_color = Color(0.3, 0.14, 0.07, 1)
+theme_override_constants/outline_size = 14
+theme_override_font_sizes/font_size = 48
 
 [node name="Progreso" type="ProgressBar" parent="Interfaz/Caja"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(280, 24)
+custom_minimum_size = Vector2(240, 18)
 size_flags_horizontal = 4
 mouse_filter = 2
 show_percentage = false
 theme_override_styles/background = SubResource("barra_fondo")
 theme_override_styles/fill = SubResource("barra_llena")
 
-[node name="Ayuda" type="Label" parent="Interfaz/Caja"]
-text = "Haz clic en el michi para que amase"
+[node name="Mira" type="Panel" parent="Interfaz"]
+unique_name_in_owner = true
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -4.0
+offset_top = -4.0
+offset_right = 4.0
+offset_bottom = 4.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("mira")
+
+[node name="Aviso" type="Label" parent="Interfaz"]
+unique_name_in_owner = true
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -110.0
+offset_bottom = -70.0
 horizontal_alignment = 1
-theme_override_colors/font_color = Color(0.36, 0.18, 0.1, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
+theme_override_colors/font_outline_color = Color(0.3, 0.14, 0.07, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 26
+
+[node name="Pausa" type="ColorRect" parent="Interfaz"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.16, 0.07, 0.03, 0.6)
+
+[node name="Texto" type="Label" parent="Interfaz/Pausa"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+text = "Haz clic para jugar
+
+WASD  caminar   ·   Shift  correr   ·   Esc  soltar el cursor
+Clic  amasar   ·   E  cargar o colocar al michi   ·   Rueda  girarlo"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_color = Color(1, 0.97, 0.9, 1)
+theme_override_colors/font_outline_color = Color(0.3, 0.14, 0.07, 1)
+theme_override_font_sizes/font_size = 26

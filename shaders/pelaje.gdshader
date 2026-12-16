@@ -66,7 +66,11 @@ void fragment() {
 	if (capa > 0.0 && (pelo < 0.05 || capa > alto || cerca > 0.95 * (1.0 - capa / alto) + 0.12)) {
 		discard;
 	}
-	vec3 base = pow(COLOR.rgb, vec3(2.2));
+	vec3 base = pow(clamp(COLOR.rgb, 0.0, 1.0), vec3(2.2));
+	// En triángulos casi de canto la normal interpolada puede quedar en cero.
+	if (!(dot(NORMAL, NORMAL) > 0.01)) {
+		NORMAL = VIEW;
+	}
 	float sombra = mix(0.62, 1.1, capa) * mix(0.93, 1.07, alto);
 	ALBEDO = base * mix(1.0, sombra, step(0.05, pelo));
 	ROUGHNESS = 1.0;

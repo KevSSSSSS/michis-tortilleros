@@ -1,6 +1,6 @@
 class_name Michi
 extends Node3D
-## Un michi que amasa la masa que tiene enfrente cuando le haces clic.
+## Un michi que amasa la masa que tiene enfrente. El jugador lo puede cargar y cambiar de lugar.
 ## Todo el movimiento secundario (cuerpo, cabeza, cola) sale de resortes.
 
 signal amasado
@@ -11,10 +11,14 @@ const LARGO_BRAZO := 0.63
 const GROSOR_PATA := 0.075
 const HUNDIDO := 0.17
 const GUSTO_POR_CLIC := 0.14
-const INCLINACION := -0.16
+const ESTIRADO := 0.32 ## Los gatos son líquidos: cuánto se alarga en brazos.
 
 var gusto := 0.0 ## De 0 a 1: qué tan contento está. Sube con clics y baja solo.
 
+var cargado := false
+var escala := 1.0
+
+var _listo := true
 var _turno := 0
 var _tiempo := 0.0
 var _parpadeo := 0.0
@@ -25,6 +29,7 @@ var _presion: Array[float] = [0.0, 0.0]
 var _puntos: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 var _huella: Array[int] = [-1, -1]
 var _tweens: Array[Tween] = [null, null]
+var _tween_masa: Tween
 
 var _cuerpo_aplaste := Resorte.new(3.4, 0.28)
 var _cuerpo_giro := Resorte.new(2.6, 0.35)
@@ -39,17 +44,63 @@ var _cola_giro := Resorte.new(1.1, 0.30)
 @onready var _ojo: ShaderMaterial = $Cabeza/OjoIzq.material_override
 @onready var _cola: ShaderMaterial = $Cuerpo/Cola.material_override
 @onready var _sonido: SonidoMichi = $Sonido
+@onready var _solido: StaticBody3D = $Solido
+@onready var _tocable: Area3D = $AreaClic
 
 
 func _ready() -> void:
 	for lado in 2:
 		_puntos[lado] = _punto_de_pata(lado, false)
-	$AreaClic.input_event.connect(_al_tocar)
-	$AreaClic.mouse_entered.connect(Input.set_default_cursor_shape.bind(Input.CURSOR_POINTING_HAND))
-	$AreaClic.mouse_exited.connect(Input.set_default_cursor_shape.bind(Input.CURSOR_ARROW))
+	escala = global_basis.get_scale().x
+
+
+## Lo levantan: guarda su masa y cuelga estirado hasta que lo coloquen.
+func cargar() -> void:
+	cargado = true
+	_listo = false
+	_solido.collision_layer = 0
+	_tocable.collision_layer = 0
+	for lado in 2:
+		if _tweens[lado]:
+			_tweens[lado].kill()
+		_presion[lado] = 0.0
+	_mover_masa(Vector3.ONE * 0.01, 0.12, Tween.TRANS_QUAD).tween_callback(_masa.hide)
+	_cuerpo_aplaste.meta.y = ESTIRADO
+	_cabeza_pos.empujar(Vector3(0.0, -1.2, 0.0))
+	_cola_giro.empujar(Vector3(3.0, 0.0, 2.0))
+
+
+## Baja a `lugar` (ya con su escala) y saca su masa para seguir trabajando.
+func colocar(lugar: Transform3D) -> void:
+	cargado = false
+	_cuerpo_aplaste.meta.y = 0.0
+	_solido.collision_layer = Jugador.CAPA_MUNDO
+	_tocable.collision_layer = Jugador.CAPA_TOCABLE
+	var t := create_tween()
+	t.tween_property(self, "global_transform", lugar, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_callback(_aterrizar)
+
+
+func _aterrizar() -> void:
+	_cuerpo_aplaste.empujar(Vector3(0.0, -2.6, 0.0))
+	_cabeza_pos.empujar(Vector3(0.0, -1.5, 0.0))
+	gusto = minf(gusto + GUSTO_POR_CLIC, 1.0)
+	_masa.show()
+	_sonido.amasar(0)
+	_mover_masa(Vector3.ONE, 0.35, Tween.TRANS_BACK).tween_property(self, "_listo", true, 0.0)
+
+
+func _mover_masa(tamano: Vector3, tiempo: float, curva: Tween.TransitionType) -> Tween:
+	if _tween_masa:
+		_tween_masa.kill()
+	_tween_masa = create_tween()
+	_tween_masa.tween_property(_masa, "scale", tamano, tiempo).set_trans(curva).set_ease(Tween.EASE_OUT)
+	return _tween_masa
 
 
 func amasar() -> void:
+	if not _listo:
+		return
 	var lado := _turno
 	_turno = 1 - _turno
 	var signo := -1.0 if lado == 0 else 1.0
@@ -82,17 +133,17 @@ func _process(delta: float) -> void:
 
 	# Cuerpo: respira, se aplasta y se ladea conservando el volumen.
 	var respiro := sin(_tiempo * 2.1) * 0.012
-	var alto := clampf(1.0 + _cuerpo_aplaste.avanzar(delta).y + respiro, 0.8, 1.2)
+	var alto := clampf(1.0 + _cuerpo_aplaste.avanzar(delta).y + respiro, 0.75, 1.5)
 	var ancho := 1.0 / sqrt(alto)
 	var giro := _cuerpo_giro.avanzar(delta)
 	_cuerpo.basis = Basis.from_euler(giro) * Basis.from_scale(Vector3(ancho, alto, ancho))
 
-	# Cabeza: sigue al cuerpo con retraso y mira hacia el cursor.
-	var mira := _mirar_cursor()
-	_cabeza_giro.meta = Vector3(INCLINACION - mira.y * 0.25 + gusto * 0.10, mira.x * 0.45, sin(_tiempo * 0.7) * 0.04)
+	# Cabeza: sigue al cuerpo con retraso y mira al jugador.
+	var mira := _mirar_jugador()
+	_cabeza_giro.meta = Vector3(clampf(-mira.y * 0.6, -0.45, 0.3), clampf(mira.x * 0.8, -0.9, 0.9), sin(_tiempo * 0.7) * 0.04)
 	_cabeza.position = _cuerpo.transform * CUELLO + _cabeza_pos.avanzar(delta)
 	_cabeza.rotation = _cabeza_giro.avanzar(delta)
-	_ojo.set_shader_parameter("mirada", mira * Vector2(0.16, 0.12))
+	_ojo.set_shader_parameter("mirada", (mira * Vector2(0.25, 0.2)).clampf(-0.16, 0.16))
 	_ojo.set_shader_parameter("cerrado", _cerrar_ojos(delta))
 
 	# Cola: vaivén lento, más vivo cuando está contento.
@@ -122,9 +173,18 @@ func _punto_de_pata(lado: int, al_azar: bool) -> Vector3:
 func _mover_brazo(lado: int) -> void:
 	var signo := -1.0 if lado == 0 else 1.0
 	var hombro := _cuerpo.transform * Vector3(HOMBRO.x * signo, HOMBRO.y, HOMBRO.z)
+	if cargado or not _masa.visible:
+		# En brazos las patas cuelgan hacia el frente.
+		var mece := sin(_tiempo * 2.3 + lado) * 0.03
+		_apuntar_brazo(lado, hombro, hombro + Vector3(signo * 0.07, -0.24 + mece, 0.56))
+		return
 	var punto := _puntos[lado]
 	var alto := _masa.altura(punto) + GROSOR_PATA + lerpf(0.05, -HUNDIDO * 0.9, _presion[lado])
 	var pata := _masa.position + Vector3(punto.x, alto, punto.z)
+	_apuntar_brazo(lado, hombro, pata)
+
+
+func _apuntar_brazo(lado: int, hombro: Vector3, pata: Vector3) -> void:
 	var hacia := pata - hombro
 	var z := hacia.normalized()
 	var x := Vector3.UP.cross(z).normalized()
@@ -143,15 +203,13 @@ func _cerrar_ojos(delta: float) -> float:
 	return maxf(sin(_parpadeo * PI), _ojos_felices)
 
 
-## Dirección del cursor respecto a la cabeza, de -1 a 1 en cada eje.
-func _mirar_cursor() -> Vector2:
+## Hacia dónde está el jugador visto desde la cabeza: giro a los lados y hacia arriba.
+func _mirar_jugador() -> Vector2:
 	var camara := get_viewport().get_camera_3d()
 	if camara == null:
 		return Vector2.ZERO
-	var lejos := get_viewport().get_mouse_position() - camara.unproject_position(_cabeza.global_position)
-	return (lejos * Vector2(1.0, -1.0) / (get_viewport().get_visible_rect().size.y * 0.5)).limit_length(1.0)
-
-
-func _al_tocar(_camara: Node, evento: InputEvent, _pos: Vector3, _normal: Vector3, _forma: int) -> void:
-	if evento is InputEventMouseButton and evento.pressed and evento.button_index == MOUSE_BUTTON_LEFT:
-		amasar()
+	var hacia := to_local(camara.global_position) - _cabeza.position
+	var lado := atan2(hacia.x, hacia.z)
+	if absf(lado) > 2.2:
+		return Vector2.ZERO # Está atrás: mejor mira su masa.
+	return Vector2(lado, atan2(hacia.y, Vector2(hacia.x, hacia.z).length()))

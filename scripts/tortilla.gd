@@ -6,14 +6,16 @@ const SONIDOS: Array[AudioStream] = [
 	preload("res://audio/tortilla_1.wav"), preload("res://audio/tortilla_2.wav"),
 	preload("res://audio/tortilla_3.wav"), preload("res://audio/tortilla_4.wav"),
 ]
+const REPOSO := 0.7 ## Segundos tras el primer contacto para quedarse quieta.
 const LIMITE_ABAJO := -3.0
+const TAMANO := Vector3(0.47, 0.65, 0.47)
 
 var _flexion := Resorte.new(5.0, 0.16)
 var _rapidez := 0.0
 
 @onready var _disco: MeshInstance3D = $Disco
 @onready var _forma: CollisionShape3D = $Forma
-@onready var _sonido: AudioStreamPlayer = $Sonido
+@onready var _sonido: AudioStreamPlayer3D = $Sonido
 
 
 func _ready() -> void:
@@ -31,9 +33,9 @@ func lanzar(origen: Vector3, destino: Vector3, tiempo: float) -> void:
 	angular_velocity = Vector3(randf_range(-0.5, 0.5), randf_range(3.0, 7.0), randf_range(-0.5, 0.5))
 	# Crece al salir de la masa y todavía no choca con ella.
 	_forma.disabled = true
-	_disco.scale = Vector3.ONE * 0.25
+	_disco.scale = TAMANO * 0.25
 	var t := create_tween()
-	t.tween_property(_disco, "scale", Vector3.ONE, tiempo * 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_property(_disco, "scale", TAMANO, tiempo * 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.tween_property(_forma, "disabled", false, 0.0)
 
 
@@ -51,8 +53,11 @@ func _process(delta: float) -> void:
 
 func _al_chocar(_cuerpo: Node) -> void:
 	# Recién hecha se pega un poco a lo que toca; así la pila no se desliza.
-	linear_damp = 7.0
-	angular_damp = 10.0
+	if linear_damp == 0.0:
+		linear_damp = 7.0
+		linear_velocity *= Vector3(0.15, 1.0, 0.15)
+		angular_damp = 10.0
+		get_tree().create_timer(REPOSO).timeout.connect(set_freeze_enabled.bind(true))
 	if _rapidez < 0.6:
 		return
 	_flexion.empujar(Vector3.DOWN * minf(_rapidez, 4.0) * 0.5)

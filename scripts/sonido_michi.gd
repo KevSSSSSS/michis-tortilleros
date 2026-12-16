@@ -1,5 +1,5 @@
 class_name SonidoMichi
-extends Node
+extends Node3D
 ## Sonidos ASMR del michi: la masa suena del lado de cada pata y el ronroneo sube con el gusto.
 
 const MASA: Array[AudioStream] = [
@@ -13,9 +13,9 @@ const DESPEGUE: Array[AudioStream] = [
 const RONRONEO := preload("res://audio/ronroneo.wav")
 const CANALES: Array[StringName] = [&"PataIzq", &"PataDer"]
 
-var _masa: Array[AudioStreamPlayer] = []
-var _despegue: Array[AudioStreamPlayer] = []
-var _ronroneo: AudioStreamPlayer
+var _masa: Array[AudioStreamPlayer3D] = []
+var _despegue: Array[AudioStreamPlayer3D] = []
+var _ronroneo: AudioStreamPlayer3D
 var _volumen := 0.0
 
 
@@ -53,8 +53,10 @@ func _variado(sonidos: Array[AudioStream]) -> AudioStreamRandomizer:
 	return mezcla
 
 
-func _reproductor(sonido: AudioStream, canal: StringName, volumen: float) -> AudioStreamPlayer:
-	var nuevo := AudioStreamPlayer.new()
+func _reproductor(sonido: AudioStream, canal: StringName, volumen: float) -> AudioStreamPlayer3D:
+	var nuevo := AudioStreamPlayer3D.new()
+	nuevo.unit_size = 1.8
+	nuevo.panning_strength = 0.6
 	nuevo.stream = sonido
 	nuevo.bus = canal
 	nuevo.volume_db = volumen
