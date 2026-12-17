@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Mejora" format=3]
+
+[ext_resource type="Script" path="res://scripts/mejora.gd" id="1"]
+[ext_resource type="Texture2D" path="res://iconos/encanto.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+icono = ExtResource("2")
+id = &"encanto"
+nombre = "Más mando"
+descripcion = "El Patrón apura 12% más a sus vecinos."
+pestana = 3
+costo_base = 6000.0
+crecimiento = 3.0
+nivel_maximo = 10
+raza = 4

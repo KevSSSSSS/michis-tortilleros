@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="Raza" format=3]
+
+[ext_resource type="Script" path="res://scripts/raza.gd" id="1"]
+[ext_resource type="Texture2D" path="res://iconos/michi_4.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+icono = ExtResource("2")
+id = &"michi_blanco"
+nombre = "Michi blanco"
+descripcion = "Legendario. El Patrón: todos los michis a su lado amasan 40% más rápido."
+rareza = 3
+pestana = 0
+costo_base = 1.0
+crecimiento = 4.0
+nivel_maximo = 1
+raza = 4
+base = Color(0.97, 0.95, 0.92, 1)
+rayas = Color(0.93, 0.62, 0.3, 1)
+claro = Color(1.0, 1.0, 1.0, 1)
+ojo_claro = Color(0.62, 0.9, 0.8, 1)
+ojo_oscuro = Color(0.1, 0.45, 0.45, 1)

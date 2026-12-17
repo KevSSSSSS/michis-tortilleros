@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Mejora" format=3]
+
+[ext_resource type="Script" path="res://scripts/mejora.gd" id="1"]
+[ext_resource type="Texture2D" path="res://iconos/comal.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+icono = ExtResource("2")
+id = &"comal"
+nombre = "Comal caliente"
+descripcion = "Las tortillas calientitas se venden 20% más caras."
+pestana = 1
+costo_base = 350.0
+crecimiento = 3.0
+nivel_maximo = 12
+raza = -1

@@ -1,0 +1,287 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/michi.gd" id="gmichi"]
+
+[ext_resource type="Script" path="res://scripts/pelaje.gd" id="gpelaje"]
+
+[ext_resource type="Script" path="res://scripts/masa.gd" id="gmasa"]
+
+[ext_resource type="Script" path="res://scripts/sonido_michi.gd" id="gsonido"]
+
+[ext_resource type="Shader" path="res://shaders/pelaje.gdshader" id="pelaje"]
+
+[ext_resource type="Shader" path="res://shaders/ojo.gdshader" id="ojo"]
+
+[ext_resource type="Shader" path="res://shaders/masa.gdshader" id="masa"]
+
+[ext_resource type="Shader" path="res://shaders/tela.gdshader" id="tela"]
+
+[ext_resource type="ArrayMesh" path="res://modelos/cuerpo.obj" id="m_cuerpo"]
+
+[ext_resource type="ArrayMesh" path="res://modelos/cabeza.obj" id="m_cabeza"]
+
+[ext_resource type="ArrayMesh" path="res://modelos/brazo.obj" id="m_brazo"]
+
+[ext_resource type="ArrayMesh" path="res://modelos/cola.obj" id="m_cola"]
+
+[ext_resource type="ArrayMesh" path="res://modelos/nariz.obj" id="m_nariz"]
+
+[ext_resource type="ArrayMesh" path="res://modelos/paliacate.obj" id="m_paliacate"]
+
+[ext_resource type="ArrayMesh" path="res://modelos/cara.obj" id="m_cara"]
+
+[sub_resource type="ShaderMaterial" id="pelo"]
+resource_local_to_scene = true
+shader = ExtResource("pelaje")
+
+[sub_resource type="ShaderMaterial" id="pelo_cabeza"]
+resource_local_to_scene = true
+shader = ExtResource("pelaje")
+shader_parameter/largo_pelo = 0.045
+
+[sub_resource type="ShaderMaterial" id="pelo_brazo"]
+resource_local_to_scene = true
+shader = ExtResource("pelaje")
+shader_parameter/largo_pelo = 0.032
+shader_parameter/caida = Vector3(0, 0, 0.4)
+
+[sub_resource type="ShaderMaterial" id="pelo_cola"]
+resource_local_to_scene = true
+shader = ExtResource("pelaje")
+shader_parameter/largo_pelo = 0.06
+shader_parameter/caida = Vector3(0, 0.4, 0)
+shader_parameter/largo_curva = 0.95
+shader_parameter/curva_base = 0.55
+
+[sub_resource type="ShaderMaterial" id="mat_ojo"]
+resource_local_to_scene = true
+shader = ExtResource("ojo")
+shader_parameter/radio = 0.132
+
+[sub_resource type="ShaderMaterial" id="mat_tela"]
+shader = ExtResource("tela")
+
+[sub_resource type="ShaderMaterial" id="mat_masa"]
+resource_local_to_scene = true
+shader = ExtResource("masa")
+
+[sub_resource type="StandardMaterial3D" id="mat_cara"]
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="mat_nariz"]
+albedo_color = Color(0.93, 0.5, 0.5, 1)
+roughness = 0.28
+
+[sub_resource type="StandardMaterial3D" id="mat_harina"]
+albedo_color = Color(1, 0.97, 0.9, 1)
+shading_mode = 0
+roughness = 1.0
+
+[sub_resource type="SphereMesh" id="m_ojo"]
+radius = 0.132
+height = 0.264
+radial_segments = 40
+rings = 20
+
+[sub_resource type="SphereMesh" id="m_bola"]
+radius = 1.0
+height = 2.0
+radial_segments = 96
+rings = 64
+
+[sub_resource type="SphereMesh" id="m_harina"]
+material = SubResource("mat_harina")
+radius = 0.011
+height = 0.022
+radial_segments = 6
+rings = 3
+
+[sub_resource type="Curve" id="encoge"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -2.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CapsuleShape3D" id="f_michi"]
+radius = 0.52
+height = 1.75
+
+[sub_resource type="SphereShape3D" id="f_masa"]
+radius = 0.5
+
+[sub_resource type="CapsuleShape3D" id="f_cuerpo"]
+radius = 0.45
+height = 1.5
+
+[sub_resource type="CylinderShape3D" id="f_bola"]
+radius = 0.52
+height = 0.32
+
+[sub_resource type="StandardMaterial3D" id="estambre"]
+albedo_color = Color(0.86, 0.2, 0.42, 1)
+roughness = 1.0
+
+[sub_resource type="SphereMesh" id="m_ovillo"]
+material = SubResource("estambre")
+radius = 0.2
+height = 0.4
+
+[sub_resource type="StandardMaterial3D" id="hilo"]
+albedo_color = Color(0.97, 0.42, 0.6, 1)
+roughness = 1.0
+
+[sub_resource type="TorusMesh" id="m_hilo"]
+material = SubResource("hilo")
+inner_radius = 0.185
+outer_radius = 0.215
+
+[node name="Michi" type="Node3D"]
+script = ExtResource("gmichi")
+
+[node name="Cuerpo" type="Node3D" parent="."]
+
+[node name="Pelo" type="MeshInstance3D" parent="Cuerpo"]
+script = ExtResource("gpelaje")
+mesh = ExtResource("m_cuerpo")
+material_override = SubResource("pelo")
+
+[node name="Cola" type="MeshInstance3D" parent="Cuerpo"]
+position = Vector3(0.16, 0.2, -0.36)
+rotation = Vector3(-0.25, 0, -0.75)
+custom_aabb = AABB(-1, -0.3, -1, 2, 1.6, 2)
+script = ExtResource("gpelaje")
+mesh = ExtResource("m_cola")
+material_override = SubResource("pelo_cola")
+
+[node name="Paliacate" type="MeshInstance3D" parent="Cuerpo"]
+mesh = ExtResource("m_paliacate")
+material_override = SubResource("mat_tela")
+
+[node name="Cabeza" type="Node3D" parent="."]
+position = Vector3(0, 1.22, 0.14)
+
+[node name="Pelo" type="MeshInstance3D" parent="Cabeza"]
+script = ExtResource("gpelaje")
+mesh = ExtResource("m_cabeza")
+material_override = SubResource("pelo_cabeza")
+
+[node name="Cara" type="MeshInstance3D" parent="Cabeza"]
+position = Vector3(0, 0, 0.012)
+mesh = ExtResource("m_cara")
+material_override = SubResource("mat_cara")
+
+[node name="Nariz" type="MeshInstance3D" parent="Cabeza"]
+position = Vector3(0, -0.066, 0.452)
+rotation = Vector3(-0.25, 0, 0)
+mesh = ExtResource("m_nariz")
+material_override = SubResource("mat_nariz")
+
+[node name="OjoIzq" type="MeshInstance3D" parent="Cabeza"]
+position = Vector3(-0.205, 0.01, 0.325)
+rotation = Vector3(-0.06, -0.3, 0)
+scale = Vector3(1, 1.08, 0.6)
+mesh = SubResource("m_ojo")
+material_override = SubResource("mat_ojo")
+
+[node name="OjoDer" type="MeshInstance3D" parent="Cabeza"]
+position = Vector3(0.205, 0.01, 0.325)
+rotation = Vector3(-0.06, 0.3, 0)
+scale = Vector3(1, 1.08, 0.6)
+mesh = SubResource("m_ojo")
+material_override = SubResource("mat_ojo")
+
+[node name="BrazoIzq" type="MeshInstance3D" parent="."]
+position = Vector3(-0.23, 0.66, 0.16)
+script = ExtResource("gpelaje")
+mesh = ExtResource("m_brazo")
+material_override = SubResource("pelo_brazo")
+
+[node name="BrazoDer" type="MeshInstance3D" parent="."]
+position = Vector3(0.23, 0.66, 0.16)
+script = ExtResource("gpelaje")
+mesh = ExtResource("m_brazo")
+material_override = SubResource("pelo_brazo")
+
+[node name="Masa" type="Node3D" parent="."]
+position = Vector3(0, 0, 1.0)
+script = ExtResource("gmasa")
+
+[node name="Bola" type="MeshInstance3D" parent="Masa"]
+custom_aabb = AABB(-1, -0.1, -1, 2, 1, 2)
+mesh = SubResource("m_bola")
+material_override = SubResource("mat_masa")
+
+[node name="Harina" type="CPUParticles3D" parent="Masa"]
+emitting = false
+local_coords = true
+amount = 14
+lifetime = 0.55
+one_shot = true
+explosiveness = 0.95
+mesh = SubResource("m_harina")
+emission_shape = 1
+emission_sphere_radius = 0.1
+direction = Vector3(0, 1, 0)
+spread = 70.0
+gravity = Vector3(0, -3.5, 0)
+initial_velocity_min = 0.4
+initial_velocity_max = 1.1
+scale_amount_min = 0.4
+scale_amount_curve = SubResource("encoge")
+
+[node name="Solido" type="StaticBody3D" parent="."]
+
+[node name="Cuerpo" type="CollisionShape3D" parent="Solido"]
+position = Vector3(0, 0.85, 0)
+shape = SubResource("f_cuerpo")
+
+[node name="Masa" type="CollisionShape3D" parent="Solido"]
+position = Vector3(0, 0.16, 1)
+shape = SubResource("f_bola")
+
+[node name="AreaClic" type="Area3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+
+[node name="Michi" type="CollisionShape3D" parent="AreaClic"]
+position = Vector3(0, 0.9, 0.05)
+shape = SubResource("f_michi")
+
+[node name="Masa" type="CollisionShape3D" parent="AreaClic"]
+position = Vector3(0, 0.1, 1)
+shape = SubResource("f_masa")
+
+[node name="Sonido" type="Node3D" parent="."]
+position = Vector3(0, 0.7, 0.4)
+script = ExtResource("gsonido")
+
+[node name="Ovillo" type="Node3D" parent="."]
+visible = false
+position = Vector3(0, 0.56, 1.05)
+
+[node name="Bola" type="MeshInstance3D" parent="Ovillo"]
+mesh = SubResource("m_ovillo")
+
+[node name="Hilo1" type="MeshInstance3D" parent="Ovillo"]
+rotation = Vector3(0.4, 0, 0.3)
+mesh = SubResource("m_hilo")
+
+[node name="Hilo2" type="MeshInstance3D" parent="Ovillo"]
+rotation = Vector3(1.4, 0.5, 0)
+mesh = SubResource("m_hilo")
+
+[node name="Hilo3" type="MeshInstance3D" parent="Ovillo"]
+rotation = Vector3(0.6, 0, 1.5)
+mesh = SubResource("m_hilo")
+
+[node name="Letrero" type="Label3D" parent="."]
+visible = false
+position = Vector3(0, 2.15, 0.1)
+pixel_size = 0.006
+billboard = 1
+modulate = Color(1, 0.8, 0.25, 1)
+outline_modulate = Color(0.3, 0.14, 0.07, 1)
+text = "x3"
+font_size = 72
+outline_size = 20

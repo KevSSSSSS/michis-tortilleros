@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Mejora" format=3]
+
+[ext_resource type="Script" path="res://scripts/mejora.gd" id="1"]
+[ext_resource type="Texture2D" path="res://iconos/compania.svg" id="2"]
+
+[resource]
+script = ExtResource("1")
+icono = ExtResource("2")
+id = &"compania"
+nombre = "Más ánimo"
+descripcion = "El michi gris anima 6% más a sus vecinos."
+pestana = 3
+costo_base = 350.0
+crecimiento = 2.8
+nivel_maximo = 8
+raza = 1

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Mejora" format=3]
+
+[ext_resource type="Script" path="res://scripts/mejora.gd" id="1"]
+[ext_resource type="Texture2D" path="res://iconos/mesa.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+icono = ExtResource("2")
+id = &"mesa"
+nombre = "Otra mesa"
+descripcion = "Más lugares en las mesas para que trabajen más michis (hasta 8)."
+pestana = 1
+costo_base = 70.0
+crecimiento = 7.0
+nivel_maximo = 3
+raza = -1
