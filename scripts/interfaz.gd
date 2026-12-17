@@ -72,14 +72,20 @@ func _actualizar() -> void:
 func _siguiente_paso() -> String:
 	if Partida.bigotes > 0 or not Partida.despiertos[0].is_empty():
 		return ""
+	if Partida.total_michis() == 0:
+		if Partida.dinero >= Partida.costo(Partida.RAZAS[0]):
+			return "¡Ya te alcanza! Presiona Tab y adopta tu primer michi"
+		if Partida.en_manos >= 1.0:
+			return "Sal por la puerta y vende las tortillas en el carrito de la plaza"
+		if Partida.en_plato >= 5.0:
+			return "Toma las tortillas del plato con E"
+		return "Haz clic en la masa de la barra para amasar tú mismo"
+	if Partida.en_mesas == 0:
+		return "Carga a tu michi con E y ponlo en la mesa para que amase"
 	if not Partida.niveles.is_empty():
 		if Partida.en_manos >= 1.0:
-			return "En el callejón del patio duermen michis: mantén clic para despertarlos y se unen a tu equipo"
+			return "En el callejón de la plaza duermen michis: mantén clic para despertarlos y se unen a tu equipo"
 		return "Lleva tortillas al callejón para despertar michis nuevos"
 	if Partida.dinero >= 12.0:
-		return "Presiona Tab y compra tu primera mejora"
-	if Partida.en_manos >= 1.0:
-		return "Abre la puerta azul y lleva las tortillas al contenedor"
-	if Partida.en_plato >= 5.0:
-		return "Toma las tortillas del plato con E"
-	return "Haz clic en el michi para ayudarle a amasar"
+		return "Presiona Tab y compra una mejora"
+	return "Haz clic en tu michi para ayudarle a amasar"

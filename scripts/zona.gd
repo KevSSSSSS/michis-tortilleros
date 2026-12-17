@@ -166,6 +166,8 @@ func aviso(jugador: Jugador) -> String:
 	var quien := "%s dormido (%s)" % [raza.nombre, Partida.RAREZAS[raza.rareza]]
 	if Partida.cuantos(raza.raza) >= raza.nivel_maximo:
 		quien += ": ya tienes todos, se volverá cariño"
+	if Partida.total_michis() == 0:
+		return "%s\nTodavía no te conoce: adopta tu primer michi en la tienda y vuelve" % quien
 	var falta := Numeros.texto(ceilf(Partida.comida_para(indice, i) - _comido.get(i, 0.0)))
 	if jugador.cargado or not Partida.lleva_algo():
 		return "%s\nTráele tortillas para despertarlo (%s)" % [quien, falta]
@@ -179,7 +181,7 @@ func usar(_jugador: Jugador) -> void:
 ## Mientras el jugador mantiene el clic sobre un michi dormido.
 func mantener(jugador: Jugador, delta: float) -> void:
 	var i := jugador.forma_apuntada
-	if i < 0 or jugador.cargado or _despierto(i) or not Partida.lleva_algo():
+	if i < 0 or jugador.cargado or _despierto(i) or not Partida.lleva_algo() or Partida.total_michis() == 0:
 		return
 	var pide := Partida.comida_para(indice, i)
 	# Los que piden mucho comen más rápido: ninguno tarda más de segundo y medio.

@@ -5,20 +5,24 @@
 [ext_resource type="AudioStream" path="res://audio/moneda.wav" id="a_moneda"]
 
 [sub_resource type="StandardMaterial3D" id="madera"]
-albedo_color = Color(0.5, 0.29, 0.16, 1)
+albedo_color = Color(0.46, 0.29, 0.17, 1)
 roughness = 0.9
 
 [sub_resource type="StandardMaterial3D" id="madera_clara"]
-albedo_color = Color(0.7, 0.46, 0.26, 1)
+albedo_color = Color(0.72, 0.54, 0.36, 1)
 roughness = 0.9
 
-[sub_resource type="StandardMaterial3D" id="contenedor"]
-albedo_color = Color(0.12, 0.45, 0.36, 1)
-roughness = 0.5
+[sub_resource type="StandardMaterial3D" id="madera_oscura"]
+albedo_color = Color(0.3, 0.19, 0.12, 1)
+roughness = 0.9
 
-[sub_resource type="StandardMaterial3D" id="contenedor_orilla"]
-albedo_color = Color(0.95, 0.72, 0.22, 1)
-roughness = 0.6
+[sub_resource type="StandardMaterial3D" id="carrito"]
+albedo_color = Color(0.72, 0.52, 0.33, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="carrito_orilla"]
+albedo_color = Color(0.36, 0.23, 0.14, 1)
+roughness = 0.7
 
 [sub_resource type="BoxMesh" id="b_0p95_0p08_1p5"]
 size = Vector3(0.95, 0.08, 1.5)
@@ -42,6 +46,12 @@ roughness = 0.9
 [sub_resource type="BoxMesh" id="b_0p86_0p04_1p4"]
 size = Vector3(0.86, 0.04, 1.4)
 
+[sub_resource type="CylinderMesh" id="c_0p3_0p3_0p06"]
+top_radius = 0.3
+bottom_radius = 0.3
+height = 0.06
+radial_segments = 32
+
 [sub_resource type="BoxMesh" id="b_0p06_0p9_0p06"]
 size = Vector3(0.06, 0.9, 0.06)
 
@@ -57,52 +67,64 @@ script = ExtResource("s")
 [node name="Fondo" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.12, 0)
 mesh = SubResource("b_0p95_0p08_1p5")
-material_override = SubResource("contenedor")
+material_override = SubResource("carrito")
 
 [node name="LadoA" type="MeshInstance3D" parent="."]
 position = Vector3(-0.45, 0.5, 0)
 mesh = SubResource("b_0p06_0p84_1p5")
-material_override = SubResource("contenedor")
+material_override = SubResource("carrito")
 
 [node name="LadoB" type="MeshInstance3D" parent="."]
 position = Vector3(0.45, 0.5, 0)
 mesh = SubResource("b_0p06_0p84_1p5")
-material_override = SubResource("contenedor")
+material_override = SubResource("carrito")
 
 [node name="LadoC" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.5, -0.72)
 mesh = SubResource("b_0p95_0p84_0p06")
-material_override = SubResource("contenedor")
+material_override = SubResource("carrito")
 
 [node name="LadoD" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.5, 0.72)
 mesh = SubResource("b_0p95_0p84_0p06")
-material_override = SubResource("contenedor")
+material_override = SubResource("carrito")
 
 [node name="OrillaA" type="MeshInstance3D" parent="."]
 position = Vector3(-0.46, 0.93, 0)
 mesh = SubResource("b_0p1_0p05_1p56")
-material_override = SubResource("contenedor_orilla")
+material_override = SubResource("carrito_orilla")
 
 [node name="OrillaB" type="MeshInstance3D" parent="."]
 position = Vector3(0.46, 0.93, 0)
 mesh = SubResource("b_0p1_0p05_1p56")
-material_override = SubResource("contenedor_orilla")
+material_override = SubResource("carrito_orilla")
 
 [node name="OrillaC" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.93, -0.74)
 mesh = SubResource("b_1_0p05_0p1")
-material_override = SubResource("contenedor_orilla")
+material_override = SubResource("carrito_orilla")
 
 [node name="OrillaD" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.93, 0.74)
 mesh = SubResource("b_1_0p05_0p1")
-material_override = SubResource("contenedor_orilla")
+material_override = SubResource("carrito_orilla")
 
 [node name="Masa" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.6, 0)
 mesh = SubResource("b_0p86_0p04_1p4")
 material_override = SubResource("tortillas_fondo")
+
+[node name="RuedaA" type="MeshInstance3D" parent="."]
+position = Vector3(-0.53, 0.3, 0.2)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("c_0p3_0p3_0p06")
+material_override = SubResource("madera_oscura")
+
+[node name="RuedaB" type="MeshInstance3D" parent="."]
+position = Vector3(0.53, 0.3, 0.2)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("c_0p3_0p3_0p06")
+material_override = SubResource("madera_oscura")
 
 [node name="Poste" type="MeshInstance3D" parent="."]
 position = Vector3(-0.42, 1.35, 0)

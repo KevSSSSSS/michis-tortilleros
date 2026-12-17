@@ -42,6 +42,7 @@ func _ready() -> void:
 	_poner_mesas()
 	_poner_michis()
 	_contar_activos()
+	$Artesa.amasada.connect(_al_amasar_yo)
 	_jugador.ficha_pedida.connect(_ficha.mostrar)
 	_ficha.abierta.connect(_jugador.activar.bind(false))
 	_ficha.cerrada.connect(_jugador.activar.bind(true))
@@ -100,8 +101,6 @@ func _poner_mesas() -> void:
 
 
 func _poner_michis() -> void:
-	if Partida.michis.is_empty():
-		_nuevo_michi(Partida.nueva_ficha(0), Transform3D(Basis(Vector3.UP, 0.12), Vector3(-0.35, 0.85, -0.2)), true)
 	for datos: Dictionary in Partida.michis:
 		var p: Array = datos.lugar
 		_nuevo_michi(Partida.completar_ficha(datos), Transform3D(Basis(Vector3.UP, p[3]), Vector3(p[0], p[1], p[2])), datos.en_mesa)
@@ -174,12 +173,21 @@ func _contar_activos() -> void:
 
 
 func _al_amasar(michi: Michi, por_clic: bool) -> void:
-	_amasados += Partida.amasados_por_clic() if por_clic else Partida.fuerza()
+	_sumar_amasados(Partida.amasados_por_clic() if por_clic else Partida.fuerza(), michi.get_node("Masa").global_position + Vector3.UP * 0.2)
+
+
+## Lo que amasas tú en la barra.
+func _al_amasar_yo(donde: Vector3) -> void:
+	_sumar_amasados(Partida.amasados_por_clic(), donde)
+
+
+func _sumar_amasados(cuantos: float, donde: Vector3) -> void:
+	_amasados += cuantos
 	var hechas := floorf(_amasados / Partida.AMASADOS_POR_TORTILLA)
 	if hechas >= 1.0:
 		_amasados -= hechas * Partida.AMASADOS_POR_TORTILLA
 		Partida.sumar_al_plato(hechas)
-		_plato.lanzar_desde(michi.get_node("Masa").global_position + Vector3.UP * 0.2)
+		_plato.lanzar_desde(donde)
 	_interfaz.poner_progreso(_amasados / Partida.AMASADOS_POR_TORTILLA)
 
 

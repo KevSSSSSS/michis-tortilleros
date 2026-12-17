@@ -15,6 +15,7 @@ const CAPA_TORTILLAS := 8
 const CAMINAR := 2.4
 const CORRER := 4.2
 const ACELERACION := 14.0
+const SALTO := 4.3 ## Velocidad hacia arriba al saltar: alcanza unos 90 cm.
 const ALCANCE := 2.8
 const ALTURA_OJOS := 1.6
 const INCLINACION_MAX := 1.45
@@ -110,6 +111,8 @@ func _physics_process(delta: float) -> void:
 	velocity.z = lerpf(velocity.z, meta.z, suave)
 	if not is_on_floor():
 		velocity += get_gravity() * delta
+	elif activo and Input.is_action_just_pressed(&"saltar"):
+		velocity.y = SALTO
 	move_and_slide()
 
 	_apuntado = _buscar_objeto()

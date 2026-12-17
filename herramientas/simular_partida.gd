@@ -28,7 +28,7 @@ func _initialize() -> void:
 
 func _jugar(ronda: int) -> void:
 	P.dormir_siesta()
-	equipo = [P.nueva_ficha(0)]
+	equipo = [] # Empiezas solo: amasas tú hasta que alcanza para el primer michi.
 	print("\n== Ronda %d, bigotes %d, cariño %s ==" % [ronda, P.bigotes, P.carino])
 	var t := 0.0
 	var ultima := 0.0
@@ -162,7 +162,7 @@ func _mejor_compra() -> Dictionary:
 	for m: Mejora in P.RAZAS + P.MEJORAS:
 		if not P.al_maximo(m) and P.candado(m).is_empty():
 			opciones.append([m, P.costo(m)])
-	for callejero: Array in _callejeros():
+	for callejero: Array in _callejeros() if not equipo.is_empty() else []:
 		# La comida cuesta lo que se deja de vender.
 		opciones.append([callejero, P.comida_para(callejero[0], callejero[1]) * P.precio_tortilla()])
 	for zona in range(1, P.ZONAS.size()):

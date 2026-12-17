@@ -11,6 +11,7 @@ Juego incremental en 3D: los gatos amasan, tú vendes las tortillas.
 | Tecla | Acción |
 | --- | --- |
 | WASD | Caminar (Shift para correr) |
+| Espacio | Saltar |
 | Clic | Amasar, dar de comer a un michi dormido (mantenerlo), quitar el ovillo, atrapar la tortilla dorada |
 | F | Ver la ficha del michi que miras (nivel, manía, especialidad y combinaciones) |
 | E o clic derecho | Cargar o colocar al michi, tomar y entregar tortillas, abrir la puerta |
@@ -20,11 +21,12 @@ Juego incremental en 3D: los gatos amasan, tú vendes las tortillas.
 
 ## Cómo funciona
 
+- **Empiezas solo:** no hay michis. Amasas tú mismo la masa de la barra, vendes las tortillas y con $30 adoptas tu primer michi en la tienda. Las mesas, las habilidades de michi y los callejeros se abren cuando ya tienes uno.
 - Los michis amasan solos, pero solo en mesas. Cada 4 amasados sale una tortilla al plato.
 - **Equipo chico:** al principio solo trabajan 3 michis; con mesas, hasta 8. Puedes tener más, pero hay que elegir quién trabaja.
 - **Cada michi es único:** tiene nombre, nivel (sube amasando), una manía y, desde el nivel 3, una especialidad (amasador, volteador o vendedor). Su ficha se abre con F.
 - **Vecinos:** los michis a menos de 1.3 m trabajan juntos y se combinan: naranja con naranja arma el caos, siamés con negro hace yin y yang, el gris anima a sus vecinos y El Patrón los apura.
-- Las tortillas se llevan del plato al contenedor de afuera, donde te pagan.
+- Las tortillas se llevan del plato al carrito de la plaza, donde te pagan.
 - Al entregar brotan monedas que rebotan y vuelan hacia ti.
 - Cada color de michi tiene su precio y su habilidad:
 
@@ -38,7 +40,7 @@ Juego incremental en 3D: los gatos amasan, tú vendes las tortillas.
 
 Que sea raro no lo hace más fuerte: le da una mecánica distinta. El negro y el blanco no se venden, hay que despertarlos.
 
-- **Callejeros:** en el callejón del patio duermen 10 michis. Mantén clic con tortillas en las manos para despertarlos y se van a tu cocina. Los raros piden más y se ven marcados desde lejos.
+- **Callejeros:** en el callejón de la plaza duermen 10 michis. Mantén clic con tortillas en las manos para despertarlos y se van a tu cocina. Los raros piden más y se ven marcados desde lejos.
 - **Cariño:** si ya tienes todos los de esa raza, el callejero se vuelve cariño: +10% para todos los de su raza. El cariño no se pierde con la siesta.
 - **Zonas:** el mercado (14 callejeros, con un legendario) y la fábrica (18) se abren pagando en su reja. Despertar a toda una zona sube el precio de todo x1.5.
 - **Montañas:** las tortillas que no vendes se apilan de verdad y pueden inundar la cocina.
@@ -49,7 +51,7 @@ Que sea raro no lo hace más fuerte: le da una mecánica distinta. El negro y el
 - **La Siesta:** reinicia la ronda a cambio de bigotes dorados, que suben las ganancias para siempre.
 
 Los precios están en `datos/razas/` (michis), `datos/zonas/` (callejeros y rejas) y `datos/mejoras/` (lo demás) y se editan desde el inspector. Las demás reglas están en `scripts/partida.gd`.
-La partida se guarda sola en `user://partida.json` (en Windows, `%APPDATA%/Godot/app_userdata/Michis Tortilleros`). Para empezar de cero, borra ese archivo.
+La partida se guarda sola en `user://partida_nueva.json` (en Windows, `%APPDATA%/Godot/app_userdata/Michis Tortilleros`). Para empezar de cero, borra ese archivo. El `partida.json` de antes (la versión que empezaba con un michi regalado) se queda ahí sin tocar.
 
 ## Herramientas
 
@@ -60,3 +62,7 @@ Las mallas del michi y los sonidos se generan con Python y numpy. Para cambiarlo
 - `python herramientas/dibujar_iconos.py` crea los iconos planos de `iconos/`
 - `godot --path . --script herramientas/renderizar_iconos.gd` retrata michis, moneda y mesas para `iconos/`
 - `godot --headless --path . --script herramientas/simular_partida.gd -- --partida=user://simulacion.json` juega tres rondas con las fórmulas reales, para revisar el balance (con `SIM_DETALLE=1` muestra el avance cada 5 minutos)
+
+## El pueblo
+
+El taller de tortillas (piso de tablas, barra con horno de piedra, focos colgados) da a una plaza con fuente, bancas, árboles y casitas. Desde la plaza salen el callejón (al norte, sigue hacia el mercado) y la fábrica de ladrillo (al sur). Alrededor hay colinas, un bosque de pinos, el volcán y la luna.

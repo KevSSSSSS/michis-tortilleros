@@ -5,7 +5,8 @@ signal cambio
 signal por_guardar ## La escena anota aquí dónde está cada michi.
 signal comprada(id: StringName)
 
-const RUTA := "user://partida.json"
+## Partida nueva desde que empiezas sin michis; la anterior queda guardada en partida.json.
+const RUTA := "user://partida_nueva.json"
 const GUARDAR_CADA := 10.0
 const AMASADOS_POR_TORTILLA := 4
 const META_SIESTA := 25000.0 ## Dinero ganado para el primer bigote dorado.
@@ -419,9 +420,9 @@ func costo(mejora: Mejora) -> float:
 func al_maximo(mejora: Mejora) -> bool:
 	return nivel(mejora.id) >= mejora.nivel_maximo
 
-## Los michis que tienes de una raza. El primer naranja es regalado.
+## Los michis que tienes de una raza. Empiezas sin ninguno: hay que amasar para el primero.
 func cuantos(raza: int) -> int:
-	return nivel(RAZAS[raza].id) + int(raza == 0)
+	return nivel(RAZAS[raza].id)
 
 func total_michis() -> int:
 	var total := 0
@@ -436,6 +437,8 @@ func lugares() -> int:
 func candado(mejora: Mejora) -> String:
 	if mejora is Raza:
 		return "No se vende: duerme en el callejón, el mercado o la fábrica. Despiértalo con tortillas." if mejora.rareza >= 2 else ""
+	if total_michis() == 0 and mejora.pestana in [1, 3]:
+		return "Primero adopta tu primer michi: todavía amasas tú solo."
 	if mejora.raza >= 0 and cuantos(mejora.raza) == 0:
 		return "Primero adopta un %s." % RAZAS[mejora.raza].nombre.to_lower()
 	return ""
@@ -557,6 +560,11 @@ func _cargar() -> void:
 	for id: String in datos.get("niveles", {}):
 		niveles[StringName(id)] = int(datos.niveles[id])
 	_actualizar_partida_vieja()
+	# Antes el primer naranja era regalado: los que ya están en la cocina cuentan como comprados.
+	for raza in RAZAS:
+		var hay := michis.filter(func(m: Dictionary) -> bool: return int(m.raza) == raza.raza).size()
+		if hay > nivel(raza.id):
+			niveles[raza.id] = hay
 	for michi: Dictionary in michis:
 		activos[int(michi.raza)] += int(michi.en_mesa)
 	if produccion_equipo == 0.0:
