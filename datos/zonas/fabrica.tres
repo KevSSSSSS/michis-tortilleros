@@ -5,10 +5,10 @@
 [resource]
 script = ExtResource("1")
 nombre = "La Fábrica"
-cupo = 120
-precio_entrada = 50000000.0
-costo_base = 30000.0
-crecimiento = 1.02
+razas = PackedInt32Array(2, 0, 1, 2, 3, 0, 1, 2, 4, 1, 0, 3, 2, 1, 0, 3, 2, 4)
+precio_entrada = 20000000.0
+costo_base = 600.0
+crecimiento = 1.18
 valor_tortilla = 30.0
 tortilla = "tortillas de chile rojo"
 tinte = Vector3(0.95, 0.36, 0.4)

@@ -1,9 +1,9 @@
 class_name DatosZona
 extends Resource
-## Un campo de michis callejeros: cuántos hay, qué piden y qué hacen.
+## Un campo de michis callejeros dormidos: cuáles hay y cuánto piden por despertar.
 
 @export var nombre := ""
-@export var cupo := 40 ## Debe coincidir con los lugares que caben; Zona avisa si no.
+@export var razas: PackedInt32Array = [] ## La raza de cada callejero, del más cercano al más lejano.
 @export var precio_entrada := 0.0
 @export var costo_base := 6.0 ## Comida que pide el primer michi.
 @export var crecimiento := 1.08

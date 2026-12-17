@@ -74,8 +74,8 @@ func _siguiente_paso() -> String:
 		return ""
 	if not Partida.niveles.is_empty():
 		if Partida.en_manos >= 1.0:
-			return "En el callejón del patio hay michis dormidos: mantén clic para darles tortillas"
-		return "Toma tortillas y llévalas al callejón para despertar más michis"
+			return "En el callejón del patio duermen michis: mantén clic para despertarlos y se unen a tu equipo"
+		return "Lleva tortillas al callejón para despertar michis nuevos"
 	if Partida.dinero >= 12.0:
 		return "Presiona Tab y compra tu primera mejora"
 	if Partida.en_manos >= 1.0:

@@ -96,7 +96,7 @@ func _actualizar() -> void:
 	if not visible:
 		return
 	%DineroTienda.text = Numeros.dinero(floorf(Partida.dinero))
-	%Lugares.text = "Michis: %d de %d lugares" % [Partida.total_michis(), Partida.lugares()]
+	%Lugares.text = "Trabajan %d de %d lugares   ·   Tienes %d michis" % [Partida.en_mesas, Partida.lugares(), Partida.total_michis()]
 	for mejora: Mejora in _tarjetas:
 		if mejora.pestana == _pestana:
 			_actualizar_tarjeta(mejora)
@@ -116,12 +116,18 @@ func _actualizar_tarjeta(mejora: Mejora) -> void:
 	tarjeta.get_node("Todo/Precio/Moneda").visible = not lleno
 	tarjeta.get_node("Todo/Icono").modulate.a = 0.45 if bloqueada else 1.0
 	precio.text = "Máximo" if lleno else Numeros.texto(Partida.costo(mejora))
+	if mejora is Raza and mejora.rareza >= 2 and not lleno:
+		precio.text = Partida.RAREZAS[mejora.rareza]
+		tarjeta.get_node("Todo/Precio/Moneda").hide()
 	precio.add_theme_color_override(&"font_color", COLOR_ALCANZA if lleno or Partida.dinero >= Partida.costo(mejora) else COLOR_FALTA)
 
 
 func _actualizar_detalle() -> void:
 	%DetalleIcono.texture = _elegida.icono
 	%DetalleNombre.text = _elegida.nombre
+	if _elegida is Raza:
+		var raza: Raza = _elegida
+		%DetalleNombre.text += "  (%s, tienes %d de %d)" % [Partida.RAREZAS[raza.rareza], Partida.cuantos(raza.raza), raza.nivel_maximo]
 	%DetalleTexto.text = _elegida.descripcion
 	var candado := "" if Partida.al_maximo(_elegida) else Partida.candado(_elegida)
 	%DetalleEfecto.text = Partida.efecto(_elegida) if candado.is_empty() else candado

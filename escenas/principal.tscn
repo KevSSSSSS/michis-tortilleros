@@ -3852,9 +3852,6 @@ indice = 1
 ancho = 16.0
 largo = 14.6
 entre_columnas = 0.98
-lugar_monton = Vector3(-3.6, 0, 2.6)
-radio_monton = 1.5
-alto_monton = 2.3
 lugar_contenedor = Vector3(2.5, 0, 1.4)
 
 [node name="Fabrica" parent="." groups=["zonas"] instance=ExtResource("zona")]
@@ -3863,9 +3860,6 @@ indice = 2
 ancho = 20.0
 largo = 16.2
 entre_columnas = 0.98
-lugar_monton = Vector3(-4.2, 0, 2.9)
-radio_monton = 1.8
-alto_monton = 2.6
 lugar_contenedor = Vector3(2.5, 0, 1.4)
 
 [node name="RejaMercado" parent="." groups=["rejas"] instance=ExtResource("reja")]

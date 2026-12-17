@@ -7,8 +7,8 @@
 script = ExtResource("1")
 icono = ExtResource("2")
 id = &"encanto"
-nombre = "Más encanto"
-descripcion = "El michi blanco sube el precio 8% más."
+nombre = "Más mando"
+descripcion = "El Patrón apura 12% más a sus vecinos."
 pestana = 3
 costo_base = 6000.0
 crecimiento = 3.0

@@ -6,6 +6,7 @@ const ESCALA_MICHI := 0.45
 const LUGARES_TAPETE: Array[Vector3] = [
 	Vector3(-0.5, 0, 1.35), Vector3(0.0, 0, 1.35), Vector3(0.5, 0, 1.35), Vector3(-1.0, 0, 1.7),
 	Vector3(-1.5, 0, 1.5), Vector3(-1.1, 0, 2.25), Vector3(-1.7, 0, 2.2), Vector3(0.0, 0, 2.3),
+	Vector3(0.5, 0, 2.0), Vector3(-0.5, 0, 2.0),
 ]
 ## Posición y giro de cada mesa extra, en el orden en que se compran.
 const LUGARES_MESA: Array[Vector3] = [Vector3(2.15, 0, -0.4), Vector3(1.35, 0, 2.0), Vector3(-2.2, 0, -0.85)]
@@ -33,11 +34,17 @@ var _hasta_reparto := CARGA_REPARTIDOR_CADA
 @onready var _tienda: Tienda = $Tienda
 @onready var _interfaz: Interfaz = $Interfaz
 @onready var _monedas: Monedas = $Monedas
+@onready var _ficha: Ficha = Ficha.new()
 
 
 func _ready() -> void:
+	add_child(_ficha)
 	_poner_mesas()
 	_poner_michis()
+	_contar_activos()
+	_jugador.ficha_pedida.connect(_ficha.mostrar)
+	_ficha.abierta.connect(_jugador.activar.bind(false))
+	_ficha.cerrada.connect(_jugador.activar.bind(true))
 	_jugador.aviso_cambiado.connect(_interfaz.poner_aviso)
 	_jugador.activo_cambiado.connect(_al_activar)
 	_tienda.cerrada.connect(_jugador.activar.bind(true))
@@ -47,6 +54,7 @@ func _ready() -> void:
 		contenedor.entregado.connect(_al_vender)
 	for zona: Zona in get_tree().get_nodes_in_group(&"zonas"):
 		zona.completada.connect(_al_completar)
+		zona.reclutado.connect(_al_reclutar)
 	for reja: Reja in get_tree().get_nodes_in_group(&"rejas"):
 		reja.abierta.connect(_al_abrir)
 	_monedas.cobrada.connect(_interfaz.cobrar_moneda)
@@ -93,10 +101,10 @@ func _poner_mesas() -> void:
 
 func _poner_michis() -> void:
 	if Partida.michis.is_empty():
-		_nuevo_michi(0, Transform3D(Basis(Vector3.UP, 0.12), Vector3(-0.35, 0.85, -0.2)), true)
+		_nuevo_michi(Partida.nueva_ficha(0), Transform3D(Basis(Vector3.UP, 0.12), Vector3(-0.35, 0.85, -0.2)), true)
 	for datos: Dictionary in Partida.michis:
 		var p: Array = datos.lugar
-		_nuevo_michi(int(datos.raza), Transform3D(Basis(Vector3.UP, p[3]), Vector3(p[0], p[1], p[2])), datos.en_mesa)
+		_nuevo_michi(Partida.completar_ficha(datos), Transform3D(Basis(Vector3.UP, p[3]), Vector3(p[0], p[1], p[2])), datos.en_mesa)
 	# Por si se compró un michi y el juego se cerró antes de acomodarlo.
 	for raza in Partida.RAZAS.size():
 		var hay := _michis.get_children().filter(func(m: Michi) -> bool: return m.raza == raza).size()
@@ -104,27 +112,30 @@ func _poner_michis() -> void:
 			_adoptar(raza)
 
 
-func _nuevo_michi(raza: int, lugar: Transform3D, en_mesa: bool) -> Michi:
+func _nuevo_michi(ficha: Dictionary, lugar: Transform3D, en_mesa: bool) -> Michi:
 	var michi: Michi = escena_michi.instantiate()
-	michi.raza = raza
+	michi.ficha = ficha
+	michi.raza = ficha.raza
 	michi.scale = Vector3.ONE * ESCALA_MICHI
 	_michis.add_child(michi)
 	michi.instalar(lugar.scaled_local(Vector3.ONE * ESCALA_MICHI), en_mesa)
 	michi.amasado.connect(_al_amasar)
 	michi.prensado.connect(_al_prensar)
-	michi.ronroneo_iniciado.connect(func(_m: Michi) -> void: _interfaz.noticia("¡Modo ronroneo! Este michi trabaja x3"))
+	michi.ronroneo_iniciado.connect(func(m: Michi) -> void: _interfaz.noticia("¡Modo ronroneo! %s trabaja x3" % m.ficha.nombre))
+	michi.subio_nivel.connect(_al_subir)
 	return michi
 
 
 ## El michi nuevo espera en el primer lugar libre del tapete.
-func _adoptar(raza: int) -> void:
+func _adoptar(raza: int) -> Michi:
 	var lugar := LUGARES_TAPETE[-1]
 	for opcion in LUGARES_TAPETE:
 		var libre := _michis.get_children().all(func(m: Michi) -> bool: return m.global_position.distance_to(opcion) > 0.45)
 		if libre and _jugador.global_position.distance_to(opcion) > 0.5:
 			lugar = opcion
 			break
-	_nuevo_michi(raza, Transform3D(Basis.IDENTITY, lugar), false)
+	var usados := _michis.get_children().map(func(m: Michi) -> String: return m.ficha.nombre)
+	return _nuevo_michi(Partida.nueva_ficha(raza, usados), Transform3D(Basis.IDENTITY, lugar), false)
 
 
 ## Deja en Partida dónde está cada michi para que se guarde.
@@ -133,21 +144,33 @@ func _anotar_michis() -> void:
 	for michi: Michi in _michis.get_children():
 		var en_brazos := michi.cargado
 		var p := Vector3(0.0, 0.0, 1.35) if en_brazos else michi.global_position
-		lista.append({
-			"raza": michi.raza, "en_mesa": michi.en_mesa and not en_brazos,
-			"lugar": [p.x, p.y, p.z, michi.global_rotation.y],
-		})
+		var datos := michi.ficha.duplicate()
+		datos.en_mesa = michi.en_mesa and not en_brazos
+		datos.lugar = [p.x, p.y, p.z, michi.global_rotation.y]
+		lista.append(datos)
 	Partida.michis = lista
 
 
 # --- Producción ---
 
-## Solo ayudan con su habilidad los michis que están trabajando.
+## Solo cuentan los michis que están trabajando; los vecinos se juntan por cercanía.
 func _contar_activos() -> void:
 	Partida.activos.fill(0)
-	for michi: Michi in _michis.get_children():
-		if michi.puede_trabajar():
-			Partida.activos[michi.raza] += 1
+	var trabajan := _michis.get_children().filter(func(m: Michi) -> bool: return m.puede_trabajar())
+	var total := 0.0
+	var vendedores := 0
+	for michi: Michi in trabajan:
+		Partida.activos[michi.raza] += 1
+		michi.vecinos = trabajan.filter(func(otro: Michi) -> bool:
+			return otro != michi and otro.global_position.distance_to(michi.global_position) < Partida.VECINO
+		).map(func(otro: Michi) -> Dictionary: return otro.ficha)
+		michi.calmado = michi.raza == 1 or michi.vecinos.any(func(v: Dictionary) -> bool: return v.raza == 1)
+		michi.rapidez = Partida.rapidez(michi.ficha, michi.vecinos)
+		total += Partida.tortillas_por_segundo(michi.ficha, michi.vecinos)
+		vendedores += int(michi.ficha.especialidad == "vender")
+	Partida.produccion_equipo = total
+	Partida.vendedores = vendedores
+	Partida.en_mesas = _michis.get_children().filter(func(m: Michi) -> bool: return m.en_mesa and not m.cargado).size()
 
 
 func _al_amasar(michi: Michi, por_clic: bool) -> void:
@@ -202,12 +225,13 @@ func _al_atrapar(donde: Vector3) -> void:
 
 
 func _distraer_alguno() -> void:
-	var ocupados := _michis.get_children().filter(func(m: Michi) -> bool: return m.puede_trabajar() and m.ronroneo <= 0.0)
+	var ocupados := _michis.get_children().filter(func(m: Michi) -> bool: return m.amasando() and m.ronroneo <= 0.0 and not m.calmado)
 	# Con un solo michi sería puro castigo.
 	if _michis.get_child_count() < 2 or ocupados.is_empty():
 		return
-	(ocupados.pick_random() as Michi).distraer()
-	_interfaz.noticia("Un michi se distrajo con un ovillo")
+	var michi: Michi = ocupados.pick_random()
+	michi.distraer()
+	_interfaz.noticia("%s se distrajo con un ovillo" % michi.ficha.nombre)
 
 
 func _al_completar(zona: int) -> void:
@@ -217,14 +241,27 @@ func _al_completar(zona: int) -> void:
 
 func _al_abrir(zona: int) -> void:
 	$SonidoCompra.play()
-	var datos := Partida.ZONAS[zona]
-	_interfaz.noticia("¡Abriste %s! Cada tortilla de ahí vale por %d" % [datos.nombre, int(datos.valor_tortilla)])
+	_interfaz.noticia("¡Abriste %s! Ahí duermen michis más raros" % Partida.ZONAS[zona].nombre)
+
+
+func _al_subir(michi: Michi) -> void:
+	if michi.ficha.nivel == Partida.NIVEL_ESPECIALIDAD and michi.ficha.especialidad.is_empty():
+		_interfaz.noticia("%s llegó a nivel %d: ya puede tener especialidad (míralo y presiona F)" % [michi.ficha.nombre, michi.ficha.nivel])
+	elif michi.ficha.nivel % 5 == 0:
+		_interfaz.noticia("%s llegó a nivel %d" % [michi.ficha.nombre, michi.ficha.nivel])
+
+
+## Un callejero despertó: si no llegó michi nuevo, su raza ganó cariño.
+func _al_reclutar(raza: int, nuevo: bool) -> void:
+	if not nuevo:
+		var nombre := Partida.RAZAS[raza].nombre.to_lower()
+		_interfaz.noticia("Ya tienes todos los %ss: +1 de cariño, ahora amasan %d%% más" % [nombre.trim_prefix("michi "), roundi(Partida.carino[raza] * Partida.BONO_CARINO * 100.0)])
 
 
 # --- Tienda ---
 
 func _al_activar(activo: bool) -> void:
-	_interfaz.poner_pausa(not activo and not _tienda.visible)
+	_interfaz.poner_pausa(not activo and not _tienda.visible and not _ficha.visible)
 	_interfaz.poner_mira(activo)
 
 
@@ -232,8 +269,9 @@ func _al_comprar(id: StringName) -> void:
 	$SonidoCompra.play()
 	for raza in Partida.RAZAS:
 		if raza.id == id:
-			_adoptar(raza.raza)
-			_interfaz.noticia("Llegó un %s al tapete. ¡Llévalo a una mesa!" % raza.nombre.to_lower())
+			var michi := _adoptar(raza.raza)
+			_contar_activos()
+			_interfaz.noticia("Llegó %s, %s, al tapete" % [michi.ficha.nombre, michi.titulo().get_slice(", ", 1)])
 	match id:
 		&"mesa":
 			_poner_mesas()

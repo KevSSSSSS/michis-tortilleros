@@ -7,8 +7,8 @@
 script = ExtResource("1")
 icono = ExtResource("2")
 id = &"compania"
-nombre = "Mejor compañía"
-descripcion = "El michi gris anima 8% más a los demás."
+nombre = "Más ánimo"
+descripcion = "El michi gris anima 6% más a sus vecinos."
 pestana = 3
 costo_base = 350.0
 crecimiento = 2.8

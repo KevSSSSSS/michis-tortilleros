@@ -5,10 +5,10 @@
 [resource]
 script = ExtResource("1")
 nombre = "El Callejón"
-cupo = 40
+razas = PackedInt32Array(0, 1, 0, 1, 0, 2, 1, 0, 2, 3)
 precio_entrada = 0.0
-costo_base = 3.0
-crecimiento = 1.085
+costo_base = 5.0
+crecimiento = 1.3
 valor_tortilla = 1.0
 tortilla = "tortillas"
 tinte = Vector3(1, 1, 1)

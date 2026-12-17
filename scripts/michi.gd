@@ -7,6 +7,7 @@ extends Node3D
 signal amasado(michi: Michi, por_clic: bool)
 signal prensado(michi: Michi, tortillas: float)
 signal ronroneo_iniciado(michi: Michi)
+signal subio_nivel(michi: Michi)
 
 const HOMBRO := Vector3(0.23, 0.66, 0.16)
 const CUELLO := Vector3(0.0, 1.22, 0.14)
@@ -21,6 +22,12 @@ const DURACION_DISTRACCION := 20.0
 const PRESUMIR_CADA := 9.0 ## Cada cuánto anuncian su habilidad los que ayudan a todos.
 
 @export var raza := 0
+var ficha := {} ## Nombre, nivel, experiencia, manía y especialidad; ver Partida.nueva_ficha.
+## Los pone la escena cada momento, según quién trabaja al lado.
+var vecinos: Array = []
+var rapidez := 1.0
+var calmado := false ## Con un gris al lado no se distrae.
+var durmiendo := false ## Solo el negro: su siesta.
 
 var gusto := 0.0 ## De 0 a 1: qué tan contento está. Sube con clics y baja solo.
 
@@ -33,6 +40,7 @@ var ronroneo := 0.0 ## Segundos que le quedan al modo ronroneo.
 var _listo := true
 var carrera := 0.0 ## Segundos que le quedan a la carrera loca (naranja).
 var _hasta_carrera := 0.0
+var _hasta_dormir := Partida.DORMILON_DESPIERTO
 var _para_prensa := 0
 var _hasta_presumir := 0.0
 var _destello := 0.0
@@ -79,6 +87,7 @@ func _ready() -> void:
 	_hasta_amasar = randf_range(0.5, 1.5)
 	_hasta_carrera = randf_range(8.0, Partida.CARRERA_CADA)
 	_hasta_presumir = randf_range(1.0, PRESUMIR_CADA)
+	_hasta_dormir = randf_range(10.0, Partida.DORMILON_DESPIERTO)
 
 
 func _vestir() -> void:
@@ -95,15 +104,23 @@ func _vestir() -> void:
 
 # --- Interacción del jugador ---
 
+## "Tortillo, naranja común, nivel 2"
+func titulo() -> String:
+	var datos := Partida.RAZAS[raza]
+	return "%s, %s %s, nivel %d" % [ficha.nombre, datos.nombre.to_lower().trim_prefix("michi "), Partida.RAREZAS[datos.rareza].to_lower(), ficha.nivel]
+
+
 func aviso(jugador: Jugador) -> String:
 	var hacer := "[Clic] Acariciar"
 	if distraido:
 		hacer = "[Clic] Quitarle el ovillo"
+	elif durmiendo:
+		hacer = "[Clic] Despertarlo"
 	elif en_mesa:
 		hacer = "[Clic] Amasar"
-	if jugador.manos_ocupadas():
-		return hacer
-	return hacer + "   ·   [E] Cargar" + ("" if en_mesa else " y llevar a una mesa")
+	if not jugador.manos_ocupadas():
+		hacer += "   ·   [E] Cargar" + ("" if en_mesa else " y llevar a una mesa")
+	return "%s\n%s   ·   [F] Ficha" % [titulo(), hacer]
 
 
 func clic(_jugador: Jugador) -> void:
@@ -112,7 +129,10 @@ func clic(_jugador: Jugador) -> void:
 	if distraido:
 		atender()
 		return
-	gusto = minf(gusto + GUSTO_POR_CLIC, 1.0)
+	if durmiendo:
+		_despertar()
+		return
+	gusto = minf(gusto + GUSTO_POR_CLIC * (2.0 if ficha.mania == "Consentido" else 1.0), 1.0)
 	if en_mesa:
 		if gusto >= 1.0 and ronroneo <= 0.0:
 			ronroneo = Partida.duracion_ronroneo()
@@ -146,6 +166,17 @@ func puede_trabajar() -> bool:
 	return en_mesa and _listo and not distraido
 
 
+## Dormido sigue en su lugar de trabajo, pero no amasa.
+func amasando() -> bool:
+	return puede_trabajar() and not durmiendo
+
+
+func _despertar() -> void:
+	durmiendo = false
+	_hasta_dormir = Partida.DORMILON_DESPIERTO
+	_cabeza_pos.empujar(Vector3(0.0, 1.4, 0.0))
+
+
 func _trabajar(delta: float) -> void:
 	ronroneo = maxf(ronroneo - delta, 0.0)
 	carrera = maxf(carrera - delta, 0.0)
@@ -159,12 +190,16 @@ func _trabajar(delta: float) -> void:
 	if not puede_trabajar():
 		return
 	_usar_habilidad(delta)
-	var rapidez := Partida.animo_para(raza)
+	if durmiendo:
+		return
+	var ahora := rapidez
 	if ronroneo > 0.0:
-		rapidez *= BONO_RONRONEO
+		ahora *= BONO_RONRONEO
 	if carrera > 0.0:
-		rapidez *= Partida.CARRERA_VELOCIDAD
-	_hasta_amasar -= delta * rapidez
+		ahora *= Partida.CARRERA_VELOCIDAD
+	if raza == 3:
+		ahora *= Partida.DORMILON_VELOCIDAD
+	_hasta_amasar -= delta * ahora
 	if _hasta_amasar <= 0.0:
 		_hasta_amasar = Partida.ritmo() * randf_range(0.9, 1.1)
 		amasar(false)
@@ -172,8 +207,14 @@ func _trabajar(delta: float) -> void:
 			_contar_prensa()
 
 
-## El naranja corre por ratos; gris, negro y blanco ayudan siempre y lo presumen.
+## El naranja corre por ratos, el negro duerme por ratos; gris y blanco presumen que ayudan.
 func _usar_habilidad(delta: float) -> void:
+	if raza == 3:
+		_hasta_dormir -= delta
+		if _hasta_dormir <= 0.0:
+			durmiendo = not durmiendo
+			_hasta_dormir = Partida.DORMILON_SIESTA if durmiendo else Partida.DORMILON_DESPIERTO
+			_cuerpo_aplaste.empujar(Vector3(0.0, -1.2, 0.0))
 	if raza == 0 and carrera <= 0.0:
 		_hasta_carrera -= delta
 		if _hasta_carrera <= 0.0:
@@ -184,10 +225,11 @@ func _usar_habilidad(delta: float) -> void:
 	if _hasta_presumir > 0.0:
 		return
 	_hasta_presumir = PRESUMIR_CADA
+	if vecinos.is_empty():
+		return
 	match raza:
 		1: _anunciar("¡Ánimo! +%d%%" % roundi(Partida.compania() * 100.0))
-		3: _anunciar("Buena suerte")
-		4: _anunciar("Precio +%d%%" % roundi(Partida.encanto() * 100.0))
+		4: _anunciar("¡A trabajar! +%d%%" % roundi(Partida.encanto() * 100.0))
 
 
 func _contar_prensa() -> void:
@@ -211,6 +253,8 @@ func _actualizar_letrero(delta: float) -> void:
 	var fijo := ""
 	if distraido:
 		fijo = "?"
+	elif durmiendo:
+		fijo = "Zzz"
 	elif ronroneo > 0.0:
 		fijo = "x%d" % int(BONO_RONRONEO)
 	elif carrera > 0.0 and puede_trabajar():
@@ -304,6 +348,24 @@ func amasar(por_clic: bool) -> void:
 	_cola_giro.empujar(Vector3(signo * 2.5, 0.0, 1.0))
 	_sonido.amasar(lado)
 	amasado.emit(self, por_clic)
+	if ficha.especialidad == "voltear" and randf() < Partida.VUELTA_POR_AMASADO:
+		_anunciar("¡Vuelta!")
+		prensado.emit(self, 1.0)
+	_aprender()
+
+
+## Cada amasado le da experiencia.
+func _aprender() -> void:
+	if ficha.nivel >= Partida.NIVEL_MAXIMO:
+		return
+	ficha.xp += 1.5 if ficha.mania == "Glotón" else 1.0
+	if ficha.xp < Partida.xp_para(ficha.nivel):
+		return
+	ficha.xp -= Partida.xp_para(ficha.nivel)
+	ficha.nivel += 1
+	_anunciar("¡Nivel %d!" % ficha.nivel)
+	_cabeza_pos.empujar(Vector3(0.0, 2.0, 0.0))
+	subio_nivel.emit(self)
 
 
 func _process(delta: float) -> void:
@@ -398,7 +460,7 @@ func _cerrar_ojos(delta: float) -> float:
 		_parpadeo = 1.0
 	_parpadeo = move_toward(_parpadeo, 0.0, delta * 5.0)
 	# Cierra de golpe y abre de golpe: a medias parecería enojado.
-	_contento = gusto > (0.2 if _contento else 0.5)
+	_contento = gusto > (0.2 if _contento else 0.5) or durmiendo
 	_ojos_felices = move_toward(_ojos_felices, float(_contento), delta * 5.0)
 	return maxf(sin(_parpadeo * PI), _ojos_felices)
 

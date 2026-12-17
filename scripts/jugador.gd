@@ -5,6 +5,7 @@ extends CharacterBody3D
 
 signal aviso_cambiado(texto: String)
 signal activo_cambiado(activo: bool)
+signal ficha_pedida(michi: Michi)
 
 const CAPA_MUNDO := 1
 const CAPA_JUGADOR := 2
@@ -39,6 +40,7 @@ var _giro := 0.0
 var _lugar := Transform3D.IDENTITY
 var _lugar_valido := false
 var _lugar_mesa := false
+var _cocina_llena := false
 var _paso := 0.0
 var _vaiven := Resorte.new(1.6, 0.25)
 
@@ -91,6 +93,8 @@ func _unhandled_input(evento: InputEvent) -> void:
 			_colocar()
 		elif _apuntado:
 			_apuntado.usar(self)
+	elif evento.is_action_pressed(&"ficha") and (cargado or _apuntado is Michi):
+		ficha_pedida.emit(cargado if cargado else _apuntado)
 	elif cargado and evento.is_action_pressed(&"girar_izquierda"):
 		_giro += PASO_GIRO
 	elif cargado and evento.is_action_pressed(&"girar_derecha"):
@@ -197,6 +201,12 @@ func _buscar_lugar() -> void:
 	_lugar_valido = false
 	var golpe := _rayo(CAPA_MUNDO, false)
 	_lugar_mesa = not golpe.is_empty() and (golpe.collider as Node).is_in_group(&"mesas")
+	# Solo caben unos cuantos trabajando: hay que elegir.
+	var en_mesa: bool = _lugar_mesa or (not golpe.is_empty() and golpe.collider.get_parent() is Michi and golpe.collider.get_parent().en_mesa)
+	_cocina_llena = en_mesa and Partida.en_mesas >= Partida.lugares()
+	if _cocina_llena:
+		_guia.hide()
+		return
 	_guia.visible = not golpe.is_empty() and golpe.normal.y > 0.95
 	if not _guia.visible:
 		return
@@ -269,7 +279,9 @@ func _actualizar_aviso() -> void:
 	if cargado and _apuntado is Puerta:
 		texto = _apuntado.aviso(self)
 	elif cargado:
-		if not _lugar_valido:
+		if _cocina_llena:
+			texto = "Ya trabajan %d de %d michis. Baja a alguien a descansar o compra otra mesa" % [Partida.en_mesas, Partida.lugares()]
+		elif not _lugar_valido:
 			texto = "Busca una mesa con espacio"
 		elif _lugar_mesa:
 			texto = "[E] Ponerlo a trabajar   ·   [Rueda] Girar"

@@ -14,12 +14,54 @@ const RITMO_BASE := 1.6 ## Segundos entre amasados de un michi sin mejoras.
 const MAX_HORAS_FUERA := 8.0
 const RENDIMIENTO_FUERA := 0.5
 
-## Los máximos de cada raza suman justo los 8 lugares, para que siempre quepan todas.
-const LUGARES_INICIALES := 2
+## Pocos lugares: elegir quién trabaja es la decisión principal.
+const LUGARES_INICIALES := 3
 const LUGARES_POR_MESA := 2
+const MAX_LUGARES := 8
 const CARRERA_CADA := 25.0
 const CARRERA_VELOCIDAD := 4.0
 const PRENSA_CADA := 8 ## Amasados del siamés entre un golpe de prensa y otro.
+const DORMILON_VELOCIDAD := 3.0 ## El negro amasa así de rápido cuando está despierto...
+const DORMILON_DESPIERTO := 30.0
+const DORMILON_SIESTA := 12.0 ## ...pero cada rato se duerme.
+
+const RAREZAS: Array[String] = ["Común", "Raro", "Épico", "Legendario"]
+const COLORES_RAREZA: Array[Color] = [Color(0.45, 0.45, 0.45), Color(0.16, 0.45, 0.85), Color(0.58, 0.26, 0.82), Color(0.92, 0.56, 0.05)]
+const COMIDA_RAREZA: Array[float] = [1.0, 2.5, 6.0, 15.0] ## Los raros piden más para despertar.
+
+## Cada michi es único: nombre, nivel, manía y especialidad.
+const NOMBRES: Array[String] = [
+	"Tortillo", "Masita", "Comalito", "Don Totopo", "Pelusa", "Canelo", "Nopalito", "Gordita",
+	"Chilaquil", "Frijolín", "Salsita", "Tamalito", "Concha", "Elotito", "Quesadillo", "Mole",
+	"Churro", "Pozolito", "Garnacha", "Tlacoyo", "Molcajete", "Huarache", "Sopecito", "Picosito",
+]
+const NIVEL_MAXIMO := 30
+const NIVEL_ESPECIALIDAD := 3 ## Desde este nivel se le puede dar especialidad.
+const BONO_NIVEL := 0.08
+const BONO_CARINO := 0.10
+const ESPECIALIDADES: Array[String] = ["amasar", "voltear", "vender"]
+const NOMBRE_ESPECIALIDAD := {"amasar": "Amasador", "voltear": "Volteador", "vender": "Vendedor"}
+const TEXTO_ESPECIALIDAD := {
+	"amasar": "Amasa 30% más rápido.",
+	"voltear": "A veces voltea una tortilla de más (unas 30% más tortillas).",
+	"vender": "Mientras trabaja, todas tus tortillas valen 10% más.",
+}
+const BONO_AMASADOR := 0.3
+const VUELTA_POR_AMASADO := 0.075
+const BONO_VENDEDOR := 0.1
+const MANIAS: Array[String] = ["Sociable", "Solitario", "Consentido", "Glotón"]
+const TEXTO_MANIA := {
+	"Sociable": "Amasa 12% más por cada vecino.",
+	"Solitario": "Amasa 35% más si nadie trabaja a su lado.",
+	"Consentido": "Con tus caricias ronronea el doble de rápido.",
+	"Glotón": "Sube de nivel 50% más rápido.",
+}
+const BONO_SOCIABLE := 0.12
+const BONO_SOLITARIO := 0.35
+## Combinaciones entre vecinos.
+const VECINO := 1.3 ## Metros: más cerca que esto, trabajan juntos.
+const BONO_CAOS := 0.3 ## Naranja junto a naranja.
+const BONO_YIN_YANG := 0.25 ## Siamés junto a negro.
 
 ## El orden es el número de raza que se guarda: agrega las nuevas al final.
 const RAZAS: Array[Raza] = [
@@ -35,7 +77,6 @@ const ZONAS: Array[DatosZona] = [
 	preload("res://datos/zonas/fabrica.tres"),
 ]
 const COCINA := -1 ## El plato de la cocina, donde se pide una zona.
-const RITMO_CALLEJERO := 0.07 ## Tortillas por segundo de un callejero sin mejoras.
 const BONO_ZONA := 1.5 ## Multiplica el precio por cada zona con todos despiertos.
 
 const MEJORAS: Array[Mejora] = [
@@ -68,7 +109,12 @@ var montones: Array[float] = [0.0, 0.0, 0.0]
 var despiertos: Array = [[], [], []] ## Número de cada michi despierto, por zona.
 var abiertas: Array = [true, false, false]
 var activos: Array[int] = [0, 0, 0, 0, 0] ## Michis de cada raza trabajando en mesas.
-var michis: Array = [] ## Posición y raza de cada michi; lo llena la escena principal.
+var carino: Array[int] = [0, 0, 0, 0, 0] ## Por raza; sale de los repetidos y no se pierde con la siesta.
+var michis: Array = [] ## Ficha y lugar de cada michi; lo llena la escena principal.
+## Los calcula la escena con los michis que están en mesas.
+var en_mesas := 0
+var vendedores := 0
+var produccion_equipo := 0.0
 var regalo_fuera := 0.0 ## Tortillas hechas mientras el juego estaba cerrado.
 
 var _ruta := RUTA
@@ -122,7 +168,7 @@ func capacidad() -> float:
 	return floorf(10.0 * pow(1.6, nivel(&"brazos")))
 
 func precio_tortilla() -> float:
-	return pow(1.35, nivel(&"receta")) * pow(1.2, nivel(&"comal")) * (1.0 + activos[4] * encanto()) * pow(BONO_ZONA, zonas_completas()) * multiplicador()
+	return pow(1.35, nivel(&"receta")) * pow(1.2, nivel(&"comal")) * (1.0 + vendedores * BONO_VENDEDOR) * pow(BONO_ZONA, zonas_completas()) * multiplicador()
 
 func multiplicador() -> float:
 	return 1.0 + bigotes * BONO_BIGOTE
@@ -134,9 +180,9 @@ func multiplicador() -> float:
 func duracion_carrera() -> float:
 	return 5.0 + 1.5 * nivel(&"carrera")
 
-## Gris: cuánto apura cada uno a los demás.
+## Gris: cuánto anima a cada vecino.
 func compania() -> float:
-	return 0.2 + 0.08 * nivel(&"compania")
+	return 0.15 + 0.06 * nivel(&"compania")
 
 ## Siamés: tortillas extra en cada golpe.
 func prensa() -> float:
@@ -149,44 +195,84 @@ func suerte() -> float:
 func espera_dorada() -> float:
 	return randf_range(40.0, 65.0) / (1.0 + 0.35 * activos[3])
 
-## Blanco: cuánto encarece las tortillas cada uno.
+## Blanco, El Patrón: cuánto apura a cada vecino.
 func encanto() -> float:
-	return 0.2 + 0.08 * nivel(&"encanto")
-
-func animo_para(raza: int) -> float:
-	return 1.0 + (activos[1] - int(raza == 1)) * compania()
+	return 0.4 + 0.12 * nivel(&"encanto")
 
 
-## Tortillas por segundo que hacen los michis, en promedio.
+# --- Fichas de los michis ---
+
+## `usados`: nombres que ya tienen tus otros michis.
+func nueva_ficha(raza: int, usados: Array = []) -> Dictionary:
+	var libres := NOMBRES.filter(func(n: String) -> bool: return n not in usados)
+	return {"raza": raza, "nombre": (libres if libres else NOMBRES).pick_random(), "nivel": 1, "xp": 0.0, "mania": MANIAS.pick_random(), "especialidad": ""}
+
+
+## Las partidas viejas solo guardaban la raza: lo demás se inventa.
+func completar_ficha(datos: Dictionary) -> Dictionary:
+	var ficha := nueva_ficha(int(datos.get("raza", 0)))
+	for campo: String in ficha:
+		if datos.has(campo) and campo != "raza":
+			ficha[campo] = datos[campo]
+	ficha.nivel = int(ficha.nivel)
+	return ficha
+
+
+func xp_para(nivel_michi: int) -> float:
+	return floorf(25.0 * pow(1.6, nivel_michi - 1))
+
+
+## Cuánto más rápido amasa un michi con estos vecinos. `por_que` recibe el desglose.
+func rapidez(ficha: Dictionary, vecinos: Array, por_que: Array = []) -> float:
+	var raza: int = ficha.raza
+	var r := _bono(por_que, "Nivel %d" % ficha.nivel, BONO_NIVEL * (ficha.nivel - 1))
+	r *= _bono(por_que, "Cariño de los %s" % RAZAS[raza].nombre.to_lower().trim_prefix("michi ") + "s", BONO_CARINO * carino[raza])
+	if ficha.especialidad == "amasar":
+		r *= _bono(por_que, "Amasador", BONO_AMASADOR)
+	if ficha.mania == "Sociable":
+		r *= _bono(por_que, "Sociable", BONO_SOCIABLE * vecinos.size())
+	elif ficha.mania == "Solitario" and vecinos.is_empty():
+		r *= _bono(por_que, "Solitario", BONO_SOLITARIO)
+	if raza == 0:
+		r *= _bono(por_que, "¡Caos naranja!", BONO_CAOS * vecinos.filter(func(v: Dictionary) -> bool: return v.raza == 0).size())
+	var pareja := {2: 3, 3: 2}
+	if pareja.has(raza) and vecinos.any(func(v: Dictionary) -> bool: return v.raza == pareja[raza]):
+		r *= _bono(por_que, "Yin y yang", BONO_YIN_YANG)
+	for v: Dictionary in vecinos:
+		if v.raza == 1:
+			r *= _bono(por_que, "Ánimo de %s" % v.nombre, compania())
+		elif v.raza == 4:
+			r *= _bono(por_que, "%s, El Patrón" % v.nombre, encanto())
+	return r
+
+
+func _bono(por_que: Array, texto: String, cuanto: float) -> float:
+	if cuanto > 0.001:
+		por_que.append("%s: +%d%%" % [texto, roundi(cuanto * 100.0)])
+	return 1.0 + cuanto
+
+
+## Tortillas por segundo de un michi, en promedio, contando su habilidad.
+func tortillas_por_segundo(ficha: Dictionary, vecinos: Array) -> float:
+	var amasados := rapidez(ficha, vecinos) / ritmo()
+	match int(ficha.raza):
+		0: amasados *= 1.0 + (CARRERA_VELOCIDAD - 1.0) * duracion_carrera() / (CARRERA_CADA + duracion_carrera())
+		3: amasados *= DORMILON_VELOCIDAD * DORMILON_DESPIERTO / (DORMILON_DESPIERTO + DORMILON_SIESTA)
+	var tortillas := amasados * fuerza() / AMASADOS_POR_TORTILLA
+	if ficha.especialidad == "voltear":
+		tortillas += amasados * VUELTA_POR_AMASADO
+	if ficha.raza == 2:
+		tortillas += amasados / PRENSA_CADA * prensa()
+	return tortillas
+
+
+## Tortillas por segundo de todo el equipo; la escena lo calcula con los vecinos reales.
 func produccion() -> float:
-	var total := 0.0
-	for raza in RAZAS.size():
-		if activos[raza] == 0:
-			continue
-		var amasados := animo_para(raza) / ritmo()
-		if raza == 0:
-			amasados *= 1.0 + (CARRERA_VELOCIDAD - 1.0) * duracion_carrera() / (CARRERA_CADA + duracion_carrera())
-		var tortillas := amasados * fuerza() / AMASADOS_POR_TORTILLA
-		if raza == 2:
-			tortillas += amasados / PRENSA_CADA * prensa()
-		total += activos[raza] * tortillas
-	return total
-
-
-## Tortillas por segundo que hacen los callejeros despiertos de una zona.
-func produccion_zona(zona: int) -> float:
-	return despiertos[zona].size() * RITMO_CALLEJERO * RITMO_BASE / ritmo() * fuerza() * (1.0 + activos[1] * compania())
-
-## Toda la producción, medida en tortillas normales.
-func produccion_total() -> float:
-	var total := produccion()
-	for zona in ZONAS.size():
-		total += produccion_zona(zona) * ZONAS[zona].valor_tortilla
-	return total
+	return produccion_equipo
 
 
 func premio_dorado() -> float:
-	return floorf((20.0 + 20.0 * produccion_total()) * precio_tortilla() * suerte())
+	return floorf((20.0 + 20.0 * produccion()) * precio_tortilla() * suerte())
 
 
 # --- Dinero y tortillas ---
@@ -265,11 +351,13 @@ func vender_guardadas(cantidad: float) -> float:
 
 # --- Zonas ---
 
-func comida_para(zona: int) -> float:
-	return ZONAS[zona].comida(despiertos[zona].size())
+## Lo que pide el callejero `michi` de una zona; los raros piden más.
+func comida_para(zona: int, michi: int) -> float:
+	var raza := ZONAS[zona].razas[michi]
+	return floorf(ZONAS[zona].comida(despiertos[zona].size()) * COMIDA_RAREZA[RAZAS[raza].rareza])
 
 func zona_completa(zona: int) -> bool:
-	return despiertos[zona].size() >= ZONAS[zona].cupo
+	return despiertos[zona].size() >= ZONAS[zona].razas.size()
 
 func zonas_completas() -> int:
 	return range(ZONAS.size()).filter(zona_completa).size()
@@ -289,9 +377,21 @@ func dar_de_comer(comida: float) -> float:
 	return dada
 
 
-func despertar(zona: int, michi: int) -> void:
+## El callejero se une a tu cocina; si ya tienes todos los de su raza, se vuelve cariño.
+## Devuelve true si llegó un michi nuevo.
+func despertar(zona: int, michi: int) -> bool:
 	despiertos[zona].append(michi)
+	var raza := RAZAS[ZONAS[zona].razas[michi]]
+	if cuantos(raza.raza) < raza.nivel_maximo:
+		niveles[raza.id] = nivel(raza.id) + 1
+		cambio.emit()
+		comprada.emit(raza.id)
+		guardar()
+		return true
+	carino[raza.raza] += 1
 	cambio.emit()
+	guardar()
+	return false
 
 
 func abrir_zona(zona: int) -> bool:
@@ -330,12 +430,12 @@ func total_michis() -> int:
 	return total
 
 func lugares() -> int:
-	return LUGARES_INICIALES + LUGARES_POR_MESA * nivel(&"mesa")
+	return mini(LUGARES_INICIALES + LUGARES_POR_MESA * nivel(&"mesa"), MAX_LUGARES)
 
 ## Por qué todavía no se puede comprar aunque alcance el dinero; vacío si sí se puede.
 func candado(mejora: Mejora) -> String:
 	if mejora is Raza:
-		return "" if total_michis() < lugares() else "Ya no hay lugar en las mesas: compra otra mesa."
+		return "No se vende: duerme en el callejón, el mercado o la fábrica. Despiértalo con tortillas." if mejora.rareza >= 2 else ""
 	if mejora.raza >= 0 and cuantos(mejora.raza) == 0:
 		return "Primero adopta un %s." % RAZAS[mejora.raza].nombre.to_lower()
 	return ""
@@ -368,10 +468,10 @@ func _valor(id: StringName) -> String:
 		&"caricias": return "%d segundos" % duracion_ronroneo()
 		&"ritmo": return "un amasado cada %.2f s" % ritmo()
 		&"carrera": return "%.1f segundos" % duracion_carrera()
-		&"compania": return "+%d%% por michi gris" % roundi(compania() * 100.0)
+		&"compania": return "+%d%% a cada vecino" % roundi(compania() * 100.0)
 		&"prensa": return "%d tortillas extra" % prensa()
 		&"suerte": return "premio x%.2f" % suerte()
-		&"encanto": return "+%d%% por michi blanco" % roundi(encanto() * 100.0)
+		&"encanto": return "+%d%% a cada vecino" % roundi(encanto() * 100.0)
 		&"repartidor": return "%s tortillas por viaje" % Numeros.texto(capacidad() * nivel(id))
 	return ""
 
@@ -419,7 +519,8 @@ func guardar() -> void:
 	archivo.store_string(JSON.stringify({
 		"dinero": dinero, "ganado": ganado, "bigotes": bigotes, "niveles": niveles,
 		"en_plato": en_plato, "en_manos": en_manos, "valor_manos": valor_manos, "michis": michis,
-		"montones": montones, "despiertos": despiertos, "abiertas": abiertas,
+		"montones": montones, "despiertos": despiertos, "abiertas": abiertas, "carino": carino,
+		"produccion": produccion_equipo,
 		"cuando": Time.get_unix_time_from_system(),
 	}))
 
@@ -438,16 +539,28 @@ func _cargar() -> void:
 	en_manos = datos.get("en_manos", 0.0)
 	valor_manos = datos.get("valor_manos", en_manos)
 	michis = datos.get("michis", [])
+	produccion_equipo = datos.get("produccion", 0.0)
+	for raza in mini(datos.get("carino", []).size(), RAZAS.size()):
+		carino[raza] = int(datos.carino[raza])
 	for zona in ZONAS.size():
 		if datos.has("montones") and zona < datos.montones.size():
 			montones[zona] = datos.montones[zona]
 			abiertas[zona] = datos.abiertas[zona]
 			despiertos[zona] = datos.despiertos[zona].map(func(n: float) -> int: return int(n))
+	# Antes los callejeros trabajaban en su zona: ahora vuelven a dormir para unirse a tu equipo,
+	# y lo que juntaron pasa al plato.
+	if datos.has("montones") and not datos.has("carino"):
+		for zona in ZONAS.size():
+			en_plato += floorf(montones[zona] * ZONAS[zona].valor_tortilla)
+			montones[zona] = 0.0
+			despiertos[zona] = []
 	for id: String in datos.get("niveles", {}):
 		niveles[StringName(id)] = int(datos.niveles[id])
 	_actualizar_partida_vieja()
 	for michi: Dictionary in michis:
 		activos[int(michi.raza)] += int(michi.en_mesa)
+	if produccion_equipo == 0.0:
+		_estimar_produccion()
 	_producir_fuera(Time.get_unix_time_from_system() - float(datos.get("cuando", 0.0)))
 
 
@@ -460,6 +573,13 @@ func _actualizar_partida_vieja() -> void:
 		niveles[id] = nivel(id) + 1
 
 
+## Para partidas que no guardaban la producción: cada michi en mesa, sin vecinos.
+func _estimar_produccion() -> void:
+	for michi: Dictionary in michis:
+		if michi.get("en_mesa", false):
+			produccion_equipo += tortillas_por_segundo(completar_ficha(michi), [])
+
+
 ## Los michis en mesas siguen trabajando a medias mientras no juegas.
 func _producir_fuera(segundos: float) -> void:
 	if segundos < 60.0:
@@ -468,7 +588,3 @@ func _producir_fuera(segundos: float) -> void:
 	var hechas := floorf(produccion() * segundos)
 	en_plato += hechas
 	regalo_fuera = hechas
-	for zona in ZONAS.size():
-		hechas = floorf(produccion_zona(zona) * segundos)
-		montones[zona] += hechas
-		regalo_fuera += hechas
